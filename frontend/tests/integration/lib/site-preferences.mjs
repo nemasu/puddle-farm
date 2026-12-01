@@ -22,9 +22,16 @@ export async function checkSitePreferencesSsr({ read }) {
     assert.ok(document.querySelector('#site-language').closest('form').querySelector('input[name^="$ACTION_ID_"]'), "native form must have a server action");
     assert.equal(document.documentElement.dataset.ladderTheme, preferred === "ladder" ? "auto" : undefined);
     assert.equal(document.querySelector("[data-site-design]").dataset.ladderTheme, preferred === "ladder" ? "auto" : undefined);
-    const themeButtons = [...document.querySelectorAll('button[name="ladderTheme"]')];
-    assert.deepEqual(themeButtons.map((button) => button.value), ["auto", "light", "dark"]);
-    assert.equal(themeButtons.find((button) => button.getAttribute("aria-pressed") === "true").value, "auto");
+    const ladderButtons = [...document.querySelectorAll('button[name="ladderTheme"]')];
+    const characterButtons = [...document.querySelectorAll('button[name="theme"]')];
+    if (preferred === "ladder") {
+      assert.deepEqual(ladderButtons.map((button) => button.value), ["auto", "light", "dark"]);
+      assert.equal(ladderButtons.find((button) => button.getAttribute("aria-pressed") === "true").value, "auto");
+      assert.equal(characterButtons.length, 0);
+    } else {
+      assert.equal(ladderButtons.length, 0);
+      assert.ok(characterButtons.length > 0);
+    }
   }
   const [english, korean] = await Promise.all([
     read("/", "Sol", "ggst-language=en; ggst-design=classic"),

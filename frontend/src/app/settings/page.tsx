@@ -45,41 +45,48 @@ export default async function SettingsPage() {
           <DisplaySettingsControls language={presentation.language} />
         </Paper>
         <Paper elevation={2} sx={{ p: 3, my: 1 }}>
-          <Typography
-            id="ladder-theme-title"
-            component="h2"
-            variant="h6"
-            gutterBottom
-          >
-            {messages.settings.ladderTheme}
-          </Typography>
-          <Box
-            component="form"
-            action={saveLadderTheme}
-            aria-labelledby="ladder-theme-title"
-            sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}
-          >
-            {LADDER_THEMES.map((option) => (
-              <Button
-                key={option}
-                type="submit"
-                name="ladderTheme"
-                value={option}
-                aria-pressed={presentation.ladderTheme === option}
-                variant={
-                  presentation.ladderTheme === option ? "contained" : "outlined"
-                }
+          {presentation.design === "ladder" ? (
+            <>
+              <Typography
+                id="ladder-theme-title"
+                component="h2"
+                variant="h6"
+                gutterBottom
               >
-                {messages.settings[`ladderTheme_${option}`]}
-              </Button>
-            ))}
-          </Box>
-        </Paper>
-        <Paper elevation={2} sx={{ p: 3, my: 1 }}>
-          <Typography component="h2" variant="h6" gutterBottom>
-            {messages.settings.themes}
-          </Typography>
-          <ThemeControls initialTheme={theme} />
+                {messages.settings.ladderTheme}
+              </Typography>
+              <Box
+                component="form"
+                action={saveLadderTheme}
+                aria-labelledby="ladder-theme-title"
+                sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}
+              >
+                {LADDER_THEMES.map((option) => (
+                  <Button
+                    key={option}
+                    type="submit"
+                    name="ladderTheme"
+                    value={option}
+                    aria-pressed={presentation.ladderTheme === option}
+                    variant={
+                      presentation.ladderTheme === option
+                        ? "contained"
+                        : "outlined"
+                    }
+                  >
+                    {messages.settings[`ladderTheme_${option}`]}
+                  </Button>
+                ))}
+              </Box>
+            </>
+          ) : (
+            <>
+              <Typography component="h2" variant="h6" gutterBottom>
+                {messages.settings.themes}
+              </Typography>
+              <ThemeControls initialTheme={theme} />
+            </>
+          )}
         </Paper>
         <SettingsExtras />
       </Box>
