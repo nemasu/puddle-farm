@@ -37,7 +37,7 @@ export const en = {
     save: "Save",
     display: "Display Settings",
     themes: "Themes (Classic)",
-    ladderTheme: "Theme (Ladder)",
+    ladderTheme: "Themes (Ladder)",
     ladderTheme_auto: "System",
     ladderTheme_light: "Light",
     ladderTheme_dark: "Dark",
