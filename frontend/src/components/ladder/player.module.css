@@ -202,11 +202,7 @@
 .chart {
   min-height: 420px;
 }
-.matchups {
-  min-height: 640px;
-}
-.chart :global(.MuiBox-root),
-.matchups > :global(.MuiBox-root) {
+.chart :global(.MuiBox-root) {
   margin-top: 15px;
 }
 .matchups :global(.MuiTableCell-root) {
@@ -384,6 +380,107 @@
   }
 }
 
+.winRateHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.winRateHeading h2 {
+  min-width: 0;
+  margin: 0;
+}
+.winRatePeriod {
+  grid-column: 2;
+  flex: none;
+  color: var(--muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.matchupPeriod {
+  grid-column: 2;
+  max-width: 140px;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 400 0.75rem var(--body);
+  text-align: right;
+  cursor: pointer;
+}
+.matchupToolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.matchupViews {
+  display: flex;
+  flex: none;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.matchupViews button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: 700 0.75rem var(--body);
+  cursor: pointer;
+}
+.matchupViewIcon {
+  display: none;
+}
+.matchupViews button:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.matchupViews button[aria-pressed="true"] {
+  color: var(--red-ink);
+  border-bottom-color: var(--red);
+}
+.matchupSummary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.matchupSummary b {
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+.matchupBody {
+  --matchup-view-height: 368px;
+  height: var(--matchup-view-height);
+}
+.matchupView {
+  height: 100%;
+  min-height: 0;
+}
+.matchupView[data-matchup-view="bars"]:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+.matchupTierList {
+  overflow: auto;
+  margin-right: -14px;
+  padding-right: 22px;
+}
 .winRates {
   display: grid;
 }
@@ -444,6 +541,11 @@
   margin-right: -14px;
   padding-right: 14px;
 }
+.matchupView[data-matchup-view="bars"] > .winRateViewport {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
 
 .winRateCharacter {
   display: grid;
@@ -501,6 +603,29 @@
   font-size: 0.65rem;
 }
 @media (max-width: 600px) {
+  .winRateHeading {
+    gap: 8px;
+  }
+  .winRateHeading h2 {
+    font-size: 1rem;
+  }
+  .matchupViews button {
+    width: 32px;
+    padding: 6px;
+  }
+  .matchupViewIcon {
+    display: block;
+  }
+  .matchupViewLabel {
+    display: none;
+  }
+  .matchupBody {
+    --matchup-view-height: 410px;
+  }
+  .matchupTierList {
+    margin-right: -8px;
+    padding-right: 16px;
+  }
   .winRateViewport {
     margin-right: -8px;
     padding-right: 10px;

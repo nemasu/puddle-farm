@@ -5,6 +5,7 @@ export interface MatchupProps {
   char_short: string | undefined;
   player_id: bigint;
   language?: Language;
+  presentation?: "classic" | "ladder";
   initialData?: Matchups | null;
   initialGlobal?: MatchupEntry[] | null;
 }

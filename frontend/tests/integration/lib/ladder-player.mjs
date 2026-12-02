@@ -11,8 +11,8 @@ export async function checkLadderPlayerSsr({read,state,baseURL}) {
     const result=await read(path,"Sol",cookie);
     const {document}=result;
     assert.equal(result.response.status,200);
-    const sections=['#player-chart-title','#player-winrates-title','#player-history-title','#player-matchups-title'].map(selector=>document.querySelector(selector));
-    for(let i=1;i<sections.length;i++) assert.ok(sections[i-1].compareDocumentPosition(sections[i]) & 4,'chart, win-rate bars, history, then matchup table');
+    const sections=['#player-chart-title','#player-matchups-title','#player-history-title'].map(selector=>document.querySelector(selector));
+    for(let i=1;i<sections.length;i++) assert.ok(sections[i-1].compareDocumentPosition(sections[i]) & 4,'chart, unified matchups, then history');
     assert.ok([...document.querySelectorAll('meter')].some(meter=>meter.value===60),'personal win-rate bars render on the server');
     assert.equal(document.querySelector("[data-site-design]").dataset.siteDesign,"ladder");
     assert.equal(document.querySelector("main h1").textContent,"Player <SSR>");
@@ -99,7 +99,7 @@ export async function checkLadderPlayerBrowser({call,evaluate,waitFor,navigate,r
  await waitFor('document.querySelector("[data-matchup-sort=total]").getAttribute("aria-pressed")==="true"');
  const start=requests.length;
  await navigate(`${baseURL}${path}`);
- await waitFor('!!document.querySelector("main .player-rating-plot svg") && document.querySelector("#player-matchups-title").parentElement.textContent.includes("전체 승률")');
+ await waitFor('!!document.querySelector("main .player-rating-plot svg") && document.querySelector("#player-matchups-title").closest("section").textContent.includes("전체 승률")');
  assert.ok(!requests.slice(start).some(url=>/\/api\/(player|ratings|matchups|alias|comment|avatar)\//.test(url)),"no initial browser dataset refetch");
  await click(call,evaluate,'[data-player-history] details summary time');
  assert.equal(await evaluate('document.querySelector("[data-player-history] details").open'),true);

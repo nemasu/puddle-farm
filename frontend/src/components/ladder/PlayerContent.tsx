@@ -28,7 +28,6 @@ import Matchup from "../PlayerMatchup";
 import RatingChart from "../RatingChart";
 import { LadderPlayerHistory, loadPlayerHistory } from "./PlayerHistory";
 import styles from "./player.module.css";
-import { WinRateList } from "./WinRateList";
 
 async function Aliases({
   player,
@@ -99,26 +98,9 @@ async function Matchups({
       initialData={data.personal}
       initialGlobal={data.global}
       language={language}
+      presentation="ladder"
     />
   );
-}
-
-async function WinRateBars({
-  player,
-  selected,
-  language,
-}: {
-  player: PlayerResponse;
-  selected: PlayerResponsePlayer;
-  language: Language;
-}) {
-  const messages = getMessages(language).player;
-  const data = await getPlayerMatchupData(player.id, selected.char_short);
-  const rows =
-    data.personal?.matchups.filter((row) => row.total_games > 0) ?? [];
-  if (!rows.length)
-    return <p>{data.personal ? messages.noGames : messages.noData}</p>;
-  return <WinRateList entries={rows} language={language} />;
 }
 
 export async function LadderPlayerContent({
@@ -391,41 +373,27 @@ export async function LadderPlayerContent({
                     <p>{messages.chartNoscript}</p>
                   </noscript>
                 </section>
-                <section className={styles.panel} aria-label={messages.winRate}>
-                  <h2 id="player-winrates-title">{messages.matchups}</h2>
-                  <p>{messages.threeMonths}</p>
-                  <Suspense
-                    key={`${player.id}-${character}-bars`}
-                    fallback={
-                      <div className={styles.winRateViewport}>
-                        <p>{messages.loadingMatchups}</p>
-                      </div>
-                    }
-                  >
-                    <WinRateBars
-                      player={player}
-                      selected={selected}
-                      language={language}
-                    />
-                  </Suspense>
-                </section>
-                <LadderPlayerHistory
-                  player={player}
-                  character={character}
-                  pagination={pagination}
-                  data={history}
-                  language={language}
-                />
                 <section
                   className={`${styles.panel} ${styles.matchups}`}
                   aria-labelledby="player-matchups-title"
                 >
-                  <h2 id="player-matchups-title">{messages.matchups}</h2>
                   <Suspense
                     key={`${player.id}-${character}-matchups`}
                     fallback={
                       <>
-                        <p>{messages.loadingMatchups}</p>
+                        <div className={styles.winRateHeading}>
+                          <h2 id="player-matchups-title">
+                            {messages.matchups}
+                          </h2>
+                        </div>
+                        <div className={styles.matchupToolbar}>
+                          <span className={styles.winRatePeriod}>
+                            {messages.threeMonths}
+                          </span>
+                        </div>
+                        <div className={styles.winRateViewport}>
+                          <p>{messages.loadingMatchups}</p>
+                        </div>
                         <noscript>
                           <Link href="/matchup">
                             {messages.matchupsNoscript}
@@ -441,6 +409,13 @@ export async function LadderPlayerContent({
                     />
                   </Suspense>
                 </section>
+                <LadderPlayerHistory
+                  player={player}
+                  character={character}
+                  pagination={pagination}
+                  data={history}
+                  language={language}
+                />
               </>
             ) : (
               <p>

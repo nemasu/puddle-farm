@@ -31,6 +31,7 @@ import type { MatchupEntry, MatchupResponse } from "../interfaces/API";
 import type { MatchupProps, Matchups } from "../interfaces/PlayerMatchups";
 import { getMessages } from "../lib/i18n";
 import { characterLabel } from "../lib/ladder-characters";
+import { LadderPlayerMatchups } from "./ladder/PlayerMatchups";
 import { PercentChangeLabel } from "./PercentChangeLabel";
 
 const TIERS = [
@@ -66,6 +67,7 @@ const Matchup = ({
   initialData,
   initialGlobal,
   language = "en",
+  presentation = "classic",
 }: MatchupProps) => {
   const messages = getMessages(language).player;
   const [orderBy, setOrderBy] = useState<string | null>(null);
@@ -242,7 +244,7 @@ const Matchup = ({
     );
 
     return (
-      <Box sx={{ mt: 2 }}>
+      <Box sx={{ mt: presentation === "ladder" ? 0 : 2 }}>
         {TIERS.map((tier, tierIndex) => {
           const upperWR =
             tierIndex === 0 ? Infinity : TIERS[tierIndex - 1].minWR;
@@ -393,7 +395,173 @@ const Matchup = ({
         </Typography>
       </Box>
     );
-  }, [matchups, language, messages]);
+  }, [matchups, language, messages, presentation]);
+
+  const durationDialog = (
+    <Dialog
+      open={openDialog}
+      onClose={handleCloseDialog}
+      disableScrollLock={true}
+    >
+      <DialogTitle>{messages.customDuration}</DialogTitle>
+      <DialogContent>
+        <TextField
+          sx={{ mt: 1 }}
+          autoFocus={false}
+          label={messages.numberWeeks}
+          type="number"
+          value={tempWeeks}
+          onChange={handleTempWeeksChange}
+          slotProps={{ htmlInput: { min: 1 } }}
+        />
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={handleCloseDialog}>{messages.cancel}</Button>
+        <Button onClick={handleApplyCustomWeeks}>{messages.apply}</Button>
+      </DialogActions>
+    </Dialog>
+  );
+  const tableContent = (
+    <TableContainer
+      component={Paper}
+      sx={{
+        maxWidth: presentation === "ladder" ? "100%" : 600,
+        height: presentation === "ladder" ? "100%" : undefined,
+        maxHeight:
+          presentation === "ladder" ? "var(--matchup-view-height)" : undefined,
+      }}
+    >
+      <Table stickyHeader>
+        <TableHead
+          sx={
+            presentation === "ladder"
+              ? {
+                  "& .MuiTableCell-stickyHeader": { zIndex: 2 },
+                  "& .MuiTableCell-stickyHeader:first-of-type": {
+                    left: 0,
+                    zIndex: 3,
+                  },
+                }
+              : undefined
+          }
+        >
+          <TableRow>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "character"}
+                direction={orderBy === "character" ? order : "asc"}
+                onClick={() => handleRequestSort("character")}
+              >
+                {messages.character}
+              </TableSortLabel>
+            </TableCell>
+            <TableCell sx={{ position: "sticky", top: 0, zIndex: 1 }}>
+              <TableSortLabel
+                active={orderBy === "winrate"}
+                direction={orderBy === "winrate" ? order : "asc"}
+                onClick={() => handleRequestSort("winrate")}
+              >
+                {messages.shortWR}
+              </TableSortLabel>
+            </TableCell>
+            <TableCell sx={{ position: "sticky", top: 0, zIndex: 1 }}>
+              <TableSortLabel
+                active={orderBy === "wins"}
+                direction={orderBy === "wins" ? order : "asc"}
+                onClick={() => handleRequestSort("wins")}
+              >
+                {messages.wins}
+              </TableSortLabel>
+            </TableCell>
+            <TableCell sx={{ position: "sticky", top: 0, zIndex: 1 }}>
+              <TableSortLabel
+                active={orderBy === "losses"}
+                direction={orderBy === "losses" ? order : "asc"}
+                onClick={() => handleRequestSort("losses")}
+              >
+                {messages.losses}
+              </TableSortLabel>
+            </TableCell>
+            <TableCell sx={{ position: "sticky", top: 0, zIndex: 1 }}>
+              <TableSortLabel
+                active={orderBy === "total"}
+                direction={orderBy === "total" ? order : "asc"}
+                onClick={() => handleRequestSort("total")}
+              >
+                {messages.total}
+              </TableSortLabel>
+            </TableCell>
+            <TableCell sx={{ position: "sticky", top: 0, zIndex: 1 }}>
+              {messages.globalWR}
+            </TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {sortedMatchups.map((matchup) => {
+            const globalEntry = globalWRMap.get(matchup.char_short);
+            const globalWR =
+              globalEntry && globalEntry.total_games > 0
+                ? (globalEntry.wins / globalEntry.total_games) * 100
+                : null;
+            return (
+              <TableRow key={matchup.char_short}>
+                <TableCell
+                  component="th"
+                  scope="row"
+                  sx={{
+                    position: "sticky",
+                    left: 0,
+                    background:
+                      presentation === "ladder" ? "var(--surface)" : "black",
+                    zIndex: 1,
+                  }}
+                >
+                  {characterLabel(
+                    matchup.char_short,
+                    matchup.char_name,
+                    language,
+                  )}{" "}
+                  ({matchup.char_short})
+                </TableCell>
+                <TableCell>
+                  <PercentChangeLabel
+                    percent={(matchup.wins / matchup.total_games) * 100}
+                  />
+                </TableCell>
+                <TableCell>{matchup.wins}</TableCell>
+                <TableCell>{matchup.total_games - matchup.wins}</TableCell>
+                <TableCell>{matchup.total_games}</TableCell>
+                <TableCell>
+                  {globalWR !== null ? (
+                    <PercentChangeLabel percent={globalWR} />
+                  ) : (
+                    "—"
+                  )}
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  );
+
+  if (presentation === "ladder") {
+    return (
+      <LadderPlayerMatchups
+        language={language}
+        data={matchups}
+        loading={loading}
+        duration={duration}
+        customWeeks={customWeeks}
+        onDurationChange={setDuration}
+        onCustomDuration={handleOpenDialog}
+        durationDialog={durationDialog}
+        table={tableContent}
+        tierList={tierListContent}
+      />
+    );
+  }
 
   if (loading) {
     return <Typography>{messages.loading}</Typography>;
@@ -444,30 +612,7 @@ const Matchup = ({
                   {messages.custom}
                 </MenuItem>
               </Select>
-              <Dialog
-                open={openDialog}
-                onClose={handleCloseDialog}
-                disableScrollLock={true}
-              >
-                <DialogTitle>{messages.customDuration}</DialogTitle>
-                <DialogContent>
-                  <TextField
-                    sx={{ mt: 1 }}
-                    autoFocus={false}
-                    label={messages.numberWeeks}
-                    type="number"
-                    value={tempWeeks}
-                    onChange={handleTempWeeksChange}
-                    slotProps={{ htmlInput: { min: 1 } }}
-                  />
-                </DialogContent>
-                <DialogActions>
-                  <Button onClick={handleCloseDialog}>{messages.cancel}</Button>
-                  <Button onClick={handleApplyCustomWeeks}>
-                    {messages.apply}
-                  </Button>
-                </DialogActions>
-              </Dialog>
+              {durationDialog}
             </FormControl>
           </Box>
           <Typography variant="body1">
@@ -494,113 +639,7 @@ const Matchup = ({
               )}
             </Typography>
           </Box>
-          {viewMode === "table" ? (
-            <TableContainer component={Paper} sx={{ maxWidth: 600 }}>
-              <Table stickyHeader>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>
-                      <TableSortLabel
-                        active={orderBy === "character"}
-                        direction={orderBy === "character" ? order : "asc"}
-                        onClick={() => handleRequestSort("character")}
-                      >
-                        {messages.character}
-                      </TableSortLabel>
-                    </TableCell>
-                    <TableCell sx={{ position: "sticky", top: 0, zIndex: 1 }}>
-                      <TableSortLabel
-                        active={orderBy === "winrate"}
-                        direction={orderBy === "winrate" ? order : "asc"}
-                        onClick={() => handleRequestSort("winrate")}
-                      >
-                        {messages.shortWR}
-                      </TableSortLabel>
-                    </TableCell>
-                    <TableCell sx={{ position: "sticky", top: 0, zIndex: 1 }}>
-                      <TableSortLabel
-                        active={orderBy === "wins"}
-                        direction={orderBy === "wins" ? order : "asc"}
-                        onClick={() => handleRequestSort("wins")}
-                      >
-                        {messages.wins}
-                      </TableSortLabel>
-                    </TableCell>
-                    <TableCell sx={{ position: "sticky", top: 0, zIndex: 1 }}>
-                      <TableSortLabel
-                        active={orderBy === "losses"}
-                        direction={orderBy === "losses" ? order : "asc"}
-                        onClick={() => handleRequestSort("losses")}
-                      >
-                        {messages.losses}
-                      </TableSortLabel>
-                    </TableCell>
-                    <TableCell sx={{ position: "sticky", top: 0, zIndex: 1 }}>
-                      <TableSortLabel
-                        active={orderBy === "total"}
-                        direction={orderBy === "total" ? order : "asc"}
-                        onClick={() => handleRequestSort("total")}
-                      >
-                        {messages.total}
-                      </TableSortLabel>
-                    </TableCell>
-                    <TableCell sx={{ position: "sticky", top: 0, zIndex: 1 }}>
-                      {messages.globalWR}
-                    </TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {sortedMatchups.map((matchup) => {
-                    const globalEntry = globalWRMap.get(matchup.char_short);
-                    const globalWR =
-                      globalEntry && globalEntry.total_games > 0
-                        ? (globalEntry.wins / globalEntry.total_games) * 100
-                        : null;
-                    return (
-                      <TableRow key={matchup.char_short}>
-                        <TableCell
-                          component="th"
-                          scope="row"
-                          sx={{
-                            position: "sticky",
-                            left: 0,
-                            background: "black",
-                            zIndex: 1,
-                          }}
-                        >
-                          {characterLabel(
-                            matchup.char_short,
-                            matchup.char_name,
-                            language,
-                          )}{" "}
-                          ({matchup.char_short})
-                        </TableCell>
-                        <TableCell>
-                          <PercentChangeLabel
-                            percent={(matchup.wins / matchup.total_games) * 100}
-                          />
-                        </TableCell>
-                        <TableCell>{matchup.wins}</TableCell>
-                        <TableCell>
-                          {matchup.total_games - matchup.wins}
-                        </TableCell>
-                        <TableCell>{matchup.total_games}</TableCell>
-                        <TableCell>
-                          {globalWR !== null ? (
-                            <PercentChangeLabel percent={globalWR} />
-                          ) : (
-                            "—"
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          ) : (
-            tierListContent
-          )}
+          {viewMode === "table" ? tableContent : tierListContent}
         </>
       ) : null}
     </>
