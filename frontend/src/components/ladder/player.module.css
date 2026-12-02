@@ -445,28 +445,6 @@
   padding-right: 14px;
 }
 
-.winRateSort {
-  border: 0;
-  padding: 0;
-  margin: 0 0 18px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-bottom: 18px;
-}
-.winRateSort button {
-  padding: 6px 10px;
-  border: 2px solid var(--frame);
-  background: var(--surface);
-  color: var(--ink);
-  cursor: pointer;
-  font: 700 0.75rem var(--body);
-}
-.winRateSort button[aria-pressed="true"] {
-  background: var(--solid);
-  color: white;
-}
-
 .winRateCharacter {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);

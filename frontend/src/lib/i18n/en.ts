@@ -130,6 +130,7 @@ export const en = {
     updating: "Updating...",
   },
   player: {
+    sortBy: "Sort by",
     mostMatches: "Most matches",
     highestWinRate: "Highest win rate",
     lowestWinRate: "Lowest win rate",

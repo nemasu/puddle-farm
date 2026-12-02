@@ -394,18 +394,20 @@ export async function LadderPlayerContent({
                 <section className={styles.panel} aria-label={messages.winRate}>
                   <h2 id="player-winrates-title">{messages.matchups}</h2>
                   <p>{messages.threeMonths}</p>
-                  <div className={styles.winRateViewport}>
-                    <Suspense
-                      key={`${player.id}-${character}-bars`}
-                      fallback={<p>{messages.loadingMatchups}</p>}
-                    >
-                      <WinRateBars
-                        player={player}
-                        selected={selected}
-                        language={language}
-                      />
-                    </Suspense>
-                  </div>
+                  <Suspense
+                    key={`${player.id}-${character}-bars`}
+                    fallback={
+                      <div className={styles.winRateViewport}>
+                        <p>{messages.loadingMatchups}</p>
+                      </div>
+                    }
+                  >
+                    <WinRateBars
+                      player={player}
+                      selected={selected}
+                      language={language}
+                    />
+                  </Suspense>
                 </section>
                 <LadderPlayerHistory
                   player={player}

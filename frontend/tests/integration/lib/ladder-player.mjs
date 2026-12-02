@@ -90,13 +90,13 @@ export async function checkLadderPlayerBrowser({call,evaluate,waitFor,navigate,r
    await writeFile(`/tmp/puddle-public-ladder-player-${width}.png`,Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'));
   } finally {state.profileResponses.splice(0).forEach(finish=>finish()); delete state.profileResponses;state.slowProfile=false;}
  }
- await waitFor('!!document.querySelector("[data-win-rate-sort=lowest]")');
- await click(call,evaluate,'[data-win-rate-sort=lowest]');
- await waitFor('document.querySelector("meter").value===60 && document.querySelector("[data-win-rate-sort=lowest]").getAttribute("aria-pressed")==="true"');
- await click(call,evaluate,'[data-win-rate-sort=highest]');
+ await waitFor('!!document.querySelector("[data-matchup-sort=winrate]")');
+ await click(call,evaluate,'[data-matchup-sort=winrate]');
+ await waitFor('document.querySelector("meter").value===60 && document.querySelector("[data-matchup-sort=winrate]").getAttribute("aria-pressed")==="true"');
+ await click(call,evaluate,'[data-matchup-sort=winrate]');
  await waitFor('document.querySelector("meter").value===80');
- await click(call,evaluate,'[data-win-rate-sort=most]');
- await waitFor('document.querySelector("[data-win-rate-sort=most]").getAttribute("aria-pressed")==="true"');
+ await click(call,evaluate,'[data-matchup-sort=total]');
+ await waitFor('document.querySelector("[data-matchup-sort=total]").getAttribute("aria-pressed")==="true"');
  const start=requests.length;
  await navigate(`${baseURL}${path}`);
  await waitFor('!!document.querySelector("main .player-rating-plot svg") && document.querySelector("#player-matchups-title").parentElement.textContent.includes("전체 승률")');
