@@ -16,11 +16,13 @@ export async function checkLadderPlayerSsr({read,state,baseURL}) {
     assert.ok([...document.querySelectorAll('meter')].some(meter=>meter.value===60),'personal win-rate bars render on the server');
     assert.equal(document.querySelector("[data-site-design]").dataset.siteDesign,"ladder");
     assert.equal(document.querySelector("main h1").textContent,"Player <SSR>");
-    assert.ok(document.querySelector('[data-player-history]').textContent.includes("Opponent <1>"));
+    assert.equal(document.querySelector('[data-player-history] summary a[href="/player/76561198000000001/KY"]').textContent,"Opponent <1>");
     assert.ok(document.querySelector("[data-player-history] summary").textContent.includes("Opponent tag"),"opponent tags are visible without expanding history");
     assert.ok(document.querySelector(`a[href="/player/${id}/KY"]`));
     assert.ok(document.querySelector('a[href="/player/76561198000000001/KY"]'));
-    assert.ok(document.querySelector('[data-player-history] details table'));
+    const matchBody=document.querySelector('[data-player-history] details > div');
+    assert.ok(matchBody.querySelector("table"));
+    assert.ok(!matchBody.textContent.includes("Opponent <1>"));
     assert.ok(document.querySelector('nav a[aria-current="page"][href$="/SO"]'));
     assert.ok(!document.querySelector("main").textContent.includes("편차"));
     assert.ok(document.querySelector('img[src^="data:image/png;base64,"]'));
@@ -99,7 +101,7 @@ export async function checkLadderPlayerBrowser({call,evaluate,waitFor,navigate,r
  await navigate(`${baseURL}${path}`);
  await waitFor('!!document.querySelector("main .player-rating-plot svg") && document.querySelector("#player-matchups-title").parentElement.textContent.includes("전체 승률")');
  assert.ok(!requests.slice(start).some(url=>/\/api\/(player|ratings|matchups|alias|comment|avatar)\//.test(url)),"no initial browser dataset refetch");
- await click(call,evaluate,'[data-player-history] details summary');
+ await click(call,evaluate,'[data-player-history] details summary time');
  assert.equal(await evaluate('document.querySelector("[data-player-history] details").open'),true);
  await click(call,evaluate,`[data-player-history] nav a[href$="/2/2"]`);
  await waitFor('location.pathname.endsWith("/SO/2/2") && document.querySelector("[data-player-history]").textContent.includes("Opponent <2>")');
@@ -122,6 +124,9 @@ export async function checkLadderPlayerBrowser({call,evaluate,waitFor,navigate,r
  await navigate(`${baseURL}${path}`);
  assert.equal(await evaluate('document.querySelector("[data-site-design]").dataset.siteDesign'),"ladder");
  assert.equal(await evaluate('document.querySelector("#player-history-title").textContent'),"Match history");
+ assert.equal(await evaluate('document.querySelector("[data-player-history] details").open'),false);
+ await click(call,evaluate,'[data-player-history] summary a[href="/player/76561198000000001/KY"]');
+ await waitFor('location.pathname === "/player/76561198000000001/KY" && !!document.querySelector("main .player-rating-plot svg")');
  await choose(call,baseURL,"ko","classic");
  await navigate(`${baseURL}${path}`);
  assert.equal(await evaluate('document.querySelector("[data-site-design]").dataset.siteDesign'),"classic");
@@ -131,7 +136,7 @@ export async function checkLadderPlayerWithoutScripts({call,evaluate,waitFor,nav
  await choose(call,baseURL);
  await navigate(`${baseURL}${path}`);
  assert.ok((await evaluate('document.querySelector("[data-player-history]").textContent')).includes('Opponent <1>'));
- await click(call,evaluate,'[data-player-history] summary');
+ await click(call,evaluate,'[data-player-history] summary time');
  assert.equal(await evaluate('document.querySelector("[data-player-history] details").open'),true);
  await click(call,evaluate,'[data-player-history] nav a[href$="/2/2"]');
  await waitFor('location.pathname.endsWith("/SO/2/2")');

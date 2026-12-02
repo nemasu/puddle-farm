@@ -86,7 +86,11 @@ export function LadderPlayerHistory({
                       </small>
                     </span>
                     <span className={styles.opponent}>
-                      {group.opponent_name}
+                      <Link
+                        href={`/player/${group.opponent_id}/${encodeURIComponent(group.opponent_character_short)}`}
+                      >
+                        {group.opponent_name}
+                      </Link>
                       {(data.tags[group.opponent_id.toString()] ?? []).map(
                         (tag) => (
                           <span
@@ -122,11 +126,6 @@ export function LadderPlayerHistory({
                     </span>
                   </summary>
                   <div className={styles.matchBody}>
-                    <Link
-                      href={`/player/${group.opponent_id}/${encodeURIComponent(group.opponent_character_short)}`}
-                    >
-                      {group.opponent_name}
-                    </Link>
                     <div className={styles.scroll}>
                       <table aria-label={messages.details}>
                         <thead>
