@@ -464,11 +464,19 @@
   min-width: 0;
   text-decoration: none;
 }
-.winRateCharacter img {
-  object-fit: contain;
+.winRatePortrait {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
   flex-shrink: 0;
 }
-.winRates .winRateCharacter > span {
+.winRatePortrait img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+.winRates .winRateCharacter > span:last-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -491,9 +499,9 @@
     gap: 4px;
     font-size: 0.75rem;
   }
-  .winRateCharacter img {
+  .winRatePortrait {
     width: 28px;
-    height: 34px;
+    height: 28px;
   }
   .winRateStats {
     font-size: 0.75rem;
