@@ -31,6 +31,7 @@ import type { MatchupEntry, MatchupResponse } from "../interfaces/API";
 import type { MatchupProps, Matchups } from "../interfaces/PlayerMatchups";
 import { getMessages } from "../lib/i18n";
 import { characterLabel } from "../lib/ladder-characters";
+import { LadderMatchupTable } from "./ladder/MatchupTable";
 import { LadderPlayerMatchups } from "./ladder/PlayerMatchups";
 import { PercentChangeLabel } from "./PercentChangeLabel";
 
@@ -421,30 +422,39 @@ const Matchup = ({
       </DialogActions>
     </Dialog>
   );
+  if (presentation === "ladder") {
+    return (
+      <LadderPlayerMatchups
+        language={language}
+        data={matchups}
+        loading={loading}
+        duration={duration}
+        customWeeks={customWeeks}
+        onDurationChange={setDuration}
+        onCustomDuration={handleOpenDialog}
+        durationDialog={durationDialog}
+        table={
+          <LadderMatchupTable
+            entries={sortedMatchups}
+            globalWinRates={globalWRMap}
+            language={language}
+            sortColumn={orderBy}
+            sortDirection={order}
+            onSort={(column, direction) => {
+              setOrderBy(column);
+              setOrder(direction);
+            }}
+          />
+        }
+        tierList={tierListContent}
+      />
+    );
+  }
+
   const tableContent = (
-    <TableContainer
-      component={Paper}
-      sx={{
-        maxWidth: presentation === "ladder" ? "100%" : 600,
-        height: presentation === "ladder" ? "100%" : undefined,
-        maxHeight:
-          presentation === "ladder" ? "var(--matchup-view-height)" : undefined,
-      }}
-    >
+    <TableContainer component={Paper} sx={{ maxWidth: 600 }}>
       <Table stickyHeader>
-        <TableHead
-          sx={
-            presentation === "ladder"
-              ? {
-                  "& .MuiTableCell-stickyHeader": { zIndex: 2 },
-                  "& .MuiTableCell-stickyHeader:first-of-type": {
-                    left: 0,
-                    zIndex: 3,
-                  },
-                }
-              : undefined
-          }
-        >
+        <TableHead>
           <TableRow>
             <TableCell>
               <TableSortLabel
@@ -511,8 +521,7 @@ const Matchup = ({
                   sx={{
                     position: "sticky",
                     left: 0,
-                    background:
-                      presentation === "ladder" ? "var(--surface)" : "black",
+                    background: "black",
                     zIndex: 1,
                   }}
                 >
@@ -545,23 +554,6 @@ const Matchup = ({
       </Table>
     </TableContainer>
   );
-
-  if (presentation === "ladder") {
-    return (
-      <LadderPlayerMatchups
-        language={language}
-        data={matchups}
-        loading={loading}
-        duration={duration}
-        customWeeks={customWeeks}
-        onDurationChange={setDuration}
-        onCustomDuration={handleOpenDialog}
-        durationDialog={durationDialog}
-        table={tableContent}
-        tierList={tierListContent}
-      />
-    );
-  }
 
   if (loading) {
     return <Typography>{messages.loading}</Typography>;

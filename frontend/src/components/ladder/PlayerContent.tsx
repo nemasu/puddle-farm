@@ -374,7 +374,7 @@ export async function LadderPlayerContent({
                   </noscript>
                 </section>
                 <section
-                  className={`${styles.panel} ${styles.matchups}`}
+                  className={styles.panel}
                   aria-labelledby="player-matchups-title"
                 >
                   <Suspense

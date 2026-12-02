@@ -205,13 +205,6 @@
 .chart :global(.MuiBox-root) {
   margin-top: 15px;
 }
-.matchups :global(.MuiTableCell-root) {
-  padding: 10px 8px;
-}
-.matchups :global(.MuiTableCell-body) {
-  background: var(--surface);
-  color: var(--ink);
-}
 .scroll {
   overflow-x: auto;
 }
