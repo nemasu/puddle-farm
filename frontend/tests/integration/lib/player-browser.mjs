@@ -10,7 +10,7 @@ export async function checkPlayerBrowser({ call, evaluate, waitFor, navigate, re
     state.profileResponses = [];
     try {
       await call("Page.navigate", { url: `${baseURL}/player/${id}/SO/2/0` });
-      await waitFor(`document.querySelector('main h1')?.textContent === 'Player <SSR>' && !!document.querySelector('main [data-avatar-frame]') && !!document.querySelector('main .player-rating-plot svg') && document.querySelector('main').textContent.includes('Matchup Table')`);
+      await waitFor(`document.querySelector('main h1')?.textContent === 'Player <SSR>' && !!document.querySelector('main [data-avatar-frame]') && !!document.querySelector('main .player-rating-plot svg') && document.querySelector('main').textContent.includes('Matchups')`);
       await evaluate('document.fonts.ready.then(() => true)');
       const measure = () => evaluate(`(() => {
         const frame = document.querySelector('[data-avatar-frame]');
@@ -93,7 +93,7 @@ export async function checkPlayerBrowser({ call, evaluate, waitFor, navigate, re
   await evaluate('document.querySelectorAll("main [role=combobox]")[1].dispatchEvent(new MouseEvent("mousedown", { bubbles:true, button:0 }))');
   await waitFor('Array.from(document.querySelectorAll("[role=option]")).some(option => option.textContent.trim() === "1 Month")');
   await evaluate('Array.from(document.querySelectorAll("[role=option]")).find(option => option.textContent.trim() === "1 Month").click()');
-  await waitFor('document.querySelector("main").textContent.includes("Matchup Table")');
+  await waitFor('document.querySelector("main").textContent.includes("Matchups")');
   assert.ok(state.requests.includes(`/api/matchups/${id}/SO/4`));
   await evaluate('Array.from(document.querySelectorAll("main button")).find(button => button.textContent.trim() === "Tier List").click()');
   await waitFor('document.querySelector("main").textContent.includes("Tiers based on personal win rate")');
@@ -122,7 +122,7 @@ export async function checkPlayerWithoutScripts({ call, evaluate, waitFor, navig
   await navigate(`${baseURL}/player/${id}/SO/2/0`);
   assert.equal(await evaluate('document.querySelector("main h1").textContent'), "Player <SSR>");
   assert.match(await evaluate('document.querySelector("section[aria-label=\\"Match history\\"]").textContent'), /Opponent <1>/);
-  assert.ok(await evaluate('document.querySelector("main").textContent.includes("Matchup Table") || !!document.querySelector("main noscript a[href=\\"/matchup\\"]")'), "Optional streamed matchups have a native fallback without scripts");
+  assert.ok(await evaluate('document.querySelector("main").textContent.includes("Matchups") || !!document.querySelector("main noscript a[href=\\"/matchup\\"]")'), "Optional streamed matchups have a native fallback without scripts");
   const { root } = await call("DOM.getDocument");
   const { nodeId } = await call("DOM.querySelector", { nodeId: root.nodeId, selector: 'section[aria-label="Match history"] details summary' });
   await call("DOM.scrollIntoViewIfNeeded", { nodeId });

@@ -176,7 +176,7 @@ export const en = {
     noChart: "No rating history available.",
     chartNoscript:
       "Rating charts require JavaScript. Ratings and match history are available below.",
-    matchups: "Matchup Table",
+    matchups: "Matchups",
     loadingMatchups: "Loading matchup statistics…",
     matchupsNoscript:
       "Streamed matchup statistics require JavaScript. View character matchup statistics without JavaScript.",
