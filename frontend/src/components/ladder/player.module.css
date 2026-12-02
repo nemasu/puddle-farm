@@ -386,14 +386,23 @@
 
 .winRates {
   display: grid;
-  gap: 18px;
 }
 .winRateRow {
   display: grid;
-  grid-template-columns: minmax(100px, 170px) minmax(0, 1fr) 128px;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) 100px;
+  gap: 16px;
   align-items: center;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
   font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.winRateRow:last-child {
+  border-bottom: 0;
+}
+.winRateRow:hover,
+.winRateRow:focus-within {
+  background: var(--paper);
 }
 .winRateRow a {
   overflow-wrap: anywhere;
@@ -406,9 +415,9 @@
   color: var(--muted);
 }
 .winRateTrack {
-  height: 16px;
+  height: 8px;
   background: var(--surface-muted);
-  border: 2px solid var(--frame);
+  border: 1px solid var(--frame);
 }
 
 .winRateTrack {
@@ -432,7 +441,8 @@
 .winRateViewport {
   height: 320px;
   overflow: auto;
-  padding-right: 8px;
+  margin-right: -14px;
+  padding-right: 14px;
 }
 
 .winRateSort {
@@ -458,28 +468,42 @@
 }
 
 .winRateCharacter {
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
   text-decoration: none;
 }
 .winRatePortrait {
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   overflow: hidden;
-  flex-shrink: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  background: var(--surface-muted);
 }
 .winRatePortrait img {
   position: absolute;
   max-width: none;
   height: auto;
 }
-.winRates .winRateCharacter > span:last-child {
+.winRateDetails {
+  display: grid;
+  grid-column: 2;
+  gap: 7px;
+  min-width: 0;
+}
+.winRateName {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 1.3;
+}
+.winRateCharacter:hover .winRateName {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .winRateStats {
   text-align: right;
@@ -490,21 +514,36 @@
   display: block;
   white-space: nowrap;
 }
+.winRateStats b {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.winRateStats small {
+  margin-top: 3px;
+  font-size: 0.65rem;
+}
 @media (max-width: 600px) {
+  .winRateViewport {
+    margin-right: -8px;
+    padding-right: 10px;
+  }
   .winRateRow {
-    grid-template-columns: minmax(65px, 1fr) minmax(25px, 1fr) 85px;
-    gap: 6px;
+    grid-template-columns: minmax(0, 1fr) 76px;
+    gap: 10px;
+    padding-inline: 6px;
   }
   .winRateCharacter {
-    gap: 4px;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 8px;
     font-size: 0.75rem;
   }
   .winRatePortrait {
-    width: 28px;
-    height: 28px;
+    width: 40px;
+    height: 40px;
   }
-  .winRateStats {
-    font-size: 0.75rem;
+  .winRateName {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .winRateStats small {
     font-size: 0.6rem;

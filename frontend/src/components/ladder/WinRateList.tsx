@@ -78,28 +78,30 @@ export function WinRateList({
                     />
                   </span>
                 )}
-                <span>
-                  {characterLabel(row.char_short, row.char_name, language)}
+                <span className={styles.winRateDetails}>
+                  <span className={styles.winRateName}>
+                    {characterLabel(row.char_short, row.char_name, language)}
+                  </span>
+                  <meter
+                    className={styles.winRateTrack}
+                    min={0}
+                    max={100}
+                    value={rate}
+                    aria-label={characterLabel(
+                      row.char_short,
+                      row.char_name,
+                      language,
+                    )}
+                    style={
+                      {
+                        "--win-color": rate < 50 ? "#e8282f" : "#25e7d4",
+                      } as CSSProperties
+                    }
+                  >
+                    {rate.toFixed(1)}%
+                  </meter>
                 </span>
               </Link>
-              <meter
-                className={styles.winRateTrack}
-                min={0}
-                max={100}
-                value={rate}
-                aria-label={characterLabel(
-                  row.char_short,
-                  row.char_name,
-                  language,
-                )}
-                style={
-                  {
-                    "--win-color": rate < 50 ? "#e8282f" : "#25e7d4",
-                  } as CSSProperties
-                }
-              >
-                {rate.toFixed(1)}%
-              </meter>
               <div className={styles.winRateStats}>
                 <b>{rate.toFixed(1)}%</b>
                 <small
