@@ -50,11 +50,7 @@ export function WinRateList({
           const portrait = getCharacterPortrait(row.char_short);
           const rate = (row.wins / row.total_games) * 100;
           return (
-            <div
-              className={styles.winRateRow}
-              key={row.char_short}
-              style={{ opacity: row.total_games < 5 ? 0.55 : 1 }}
-            >
+            <div className={styles.winRateRow} key={row.char_short}>
               <Link
                 className={styles.winRateCharacter}
                 href={`/top/${encodeURIComponent(row.char_short)}`}
