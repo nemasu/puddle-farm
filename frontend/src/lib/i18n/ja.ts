@@ -133,6 +133,10 @@ export const ja: Messages = {
     searchAccent: "PLAYERS",
   },
   player: {
+    overview: "概要",
+    view: "表示",
+    weeks: "週間",
+    sortBy: "並び順",
     mostMatches: "試合数が多い順",
     highestWinRate: "勝率が高い順",
     lowestWinRate: "勝率が低い順",

@@ -168,7 +168,7 @@ await withNextFixture(async ({ state, baseURL }) => {
   assert.equal(playerRequests.filter((url) => url === `/api/player/${playerId}`).length, 1, "metadata and page share the player read");
   assert.ok(playerRequests.includes(`/api/player/${playerId}/SO/history?count=2&offset=0`));
   assert.ok(playerRequests.includes(`/api/ratings/${playerId}/SO/100`));
-  assert.match(player.body.textContent, /Matchup Table/, "completed SSR includes the streamed matchup section");
+  assert.match(player.body.textContent, /Matchups/, "completed SSR includes the streamed matchup section");
   assert.match(player.querySelector('img[alt="Player Avatar"]').getAttribute("src"), /^data:image\/png;base64,/);
   assert.equal(playerRequests.filter((url) => url === `/api/avatar/${playerId}`).length, 1);
   assert.match(player.body.textContent, /Hello <comment>/);

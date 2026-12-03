@@ -202,19 +202,8 @@
 .chart {
   min-height: 420px;
 }
-.matchups {
-  min-height: 640px;
-}
-.chart :global(.MuiBox-root),
-.matchups > :global(.MuiBox-root) {
+.chart :global(.MuiBox-root) {
   margin-top: 15px;
-}
-.matchups :global(.MuiTableCell-root) {
-  padding: 10px 8px;
-}
-.matchups :global(.MuiTableCell-body) {
-  background: var(--surface);
-  color: var(--ink);
 }
 .scroll {
   overflow-x: auto;
@@ -384,16 +373,126 @@
   }
 }
 
+.winRateHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.winRateHeading h2 {
+  min-width: 0;
+  margin: 0;
+}
+.winRatePeriod {
+  grid-column: 2;
+  flex: none;
+  color: var(--muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.matchupPeriod {
+  grid-column: 2;
+  max-width: 140px;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 400 0.75rem var(--body);
+  text-align: right;
+  cursor: pointer;
+}
+.matchupToolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.matchupViews {
+  display: flex;
+  flex: none;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.matchupViews button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: 700 0.75rem var(--body);
+  cursor: pointer;
+}
+.matchupViewIcon {
+  display: none;
+}
+.matchupViews button:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.matchupViews button[aria-pressed="true"] {
+  color: var(--red-ink);
+  border-bottom-color: var(--red);
+}
+.matchupSummary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.matchupSummary b {
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+.matchupBody {
+  --matchup-view-height: 368px;
+  height: var(--matchup-view-height);
+}
+.matchupView {
+  height: 100%;
+  min-height: 0;
+}
+.matchupView[data-matchup-view="bars"]:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+.matchupTierList {
+  overflow: auto;
+  margin-right: -14px;
+  padding-right: 22px;
+}
 .winRates {
   display: grid;
-  gap: 18px;
 }
 .winRateRow {
   display: grid;
-  grid-template-columns: minmax(100px, 170px) minmax(0, 1fr) 128px;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) 100px;
+  gap: 16px;
   align-items: center;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
   font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.winRateRow:last-child {
+  border-bottom: 0;
+}
+.winRateRow:hover,
+.winRateRow:focus-within {
+  background: var(--paper);
 }
 .winRateRow a {
   overflow-wrap: anywhere;
@@ -406,9 +505,9 @@
   color: var(--muted);
 }
 .winRateTrack {
-  height: 16px;
+  height: 8px;
   background: var(--surface-muted);
-  border: 2px solid var(--frame);
+  border: 1px solid var(--frame);
 }
 
 .winRateTrack {
@@ -432,46 +531,52 @@
 .winRateViewport {
   height: 320px;
   overflow: auto;
-  padding-right: 8px;
+  margin-right: -14px;
+  padding-right: 14px;
 }
-
-.winRateSort {
-  border: 0;
-  padding: 0;
-  margin: 0 0 18px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-bottom: 18px;
-}
-.winRateSort button {
-  padding: 6px 10px;
-  border: 2px solid var(--frame);
-  background: var(--surface);
-  color: var(--ink);
-  cursor: pointer;
-  font: 700 0.75rem var(--body);
-}
-.winRateSort button[aria-pressed="true"] {
-  background: var(--solid);
-  color: white;
+.matchupView[data-matchup-view="bars"] > .winRateViewport {
+  flex: 1;
+  min-height: 0;
+  height: auto;
 }
 
 .winRateCharacter {
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
   text-decoration: none;
 }
-.winRateCharacter img {
-  object-fit: contain;
-  flex-shrink: 0;
+.winRatePortrait {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  background: var(--surface-muted);
 }
-.winRates .winRateCharacter > span {
+.winRatePortrait img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+.winRateDetails {
+  display: grid;
+  grid-column: 2;
+  gap: 7px;
+  min-width: 0;
+}
+.winRateName {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 1.3;
+}
+.winRateCharacter:hover .winRateName {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .winRateStats {
   text-align: right;
@@ -482,21 +587,59 @@
   display: block;
   white-space: nowrap;
 }
+.winRateStats b {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.winRateStats small {
+  margin-top: 3px;
+  font-size: 0.65rem;
+}
 @media (max-width: 600px) {
+  .winRateHeading {
+    gap: 8px;
+  }
+  .winRateHeading h2 {
+    font-size: 1rem;
+  }
+  .matchupViews button {
+    width: 32px;
+    padding: 6px;
+  }
+  .matchupViewIcon {
+    display: block;
+  }
+  .matchupViewLabel {
+    display: none;
+  }
+  .matchupBody {
+    --matchup-view-height: 410px;
+  }
+  .matchupTierList {
+    margin-right: -8px;
+    padding-right: 16px;
+  }
+  .winRateViewport {
+    margin-right: -8px;
+    padding-right: 10px;
+  }
   .winRateRow {
-    grid-template-columns: minmax(65px, 1fr) minmax(25px, 1fr) 85px;
-    gap: 6px;
+    grid-template-columns: minmax(0, 1fr) 76px;
+    gap: 10px;
+    padding-inline: 6px;
   }
   .winRateCharacter {
-    gap: 4px;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 8px;
     font-size: 0.75rem;
   }
-  .winRateCharacter img {
-    width: 28px;
-    height: 34px;
+  .winRatePortrait {
+    width: 40px;
+    height: 40px;
   }
-  .winRateStats {
-    font-size: 0.75rem;
+  .winRateName {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .winRateStats small {
     font-size: 0.6rem;

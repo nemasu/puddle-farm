@@ -181,6 +181,7 @@ export async function LadderLayout({
         </div>
         <FooterExtras />
         <p>{messages.footer.disclaimer}</p>
+        <p>© ARC SYSTEM WORKS / © 2024 CD PROJEKT S.A.</p>
         <a className={styles.topLink} href="#top">
           ▲ {messages.ladder.backToTop}
         </a>

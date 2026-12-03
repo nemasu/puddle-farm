@@ -132,6 +132,10 @@ export const ko = {
     updating: "갱신 중...",
   },
   player: {
+    overview: "개요",
+    view: "보기",
+    weeks: "주",
+    sortBy: "정렬",
     mostMatches: "경기 수 많은 순",
     highestWinRate: "승률 높은 순",
     lowestWinRate: "승률 낮은 순",
