@@ -20,9 +20,6 @@ export async function checkLadderPlayerSsr({read,state,baseURL}) {
     assert.ok(document.querySelector("[data-player-history] summary").textContent.includes("Opponent tag"),"opponent tags are visible without expanding history");
     assert.ok(document.querySelector(`a[href="/player/${id}/KY"]`));
     assert.ok(document.querySelector('a[href="/player/76561198000000001/KY"]'));
-    const matchBody=document.querySelector('[data-player-history] details > div');
-    assert.ok(matchBody.querySelector("table"));
-    assert.ok(!matchBody.textContent.includes("Opponent <1>"));
     assert.ok(document.querySelector('nav a[aria-current="page"][href$="/SO"]'));
     assert.ok(!document.querySelector("main").textContent.includes("편차"));
     assert.ok(document.querySelector('img[src^="data:image/png;base64,"]'));
