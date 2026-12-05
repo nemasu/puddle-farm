@@ -1,0 +1,16 @@
+.time {
+  flex: none;
+  padding: 2px 0;
+  margin: -2px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  white-space: nowrap;
+  cursor: help;
+}
+.time:focus-visible {
+  outline: 2px solid var(--red-ink);
+  outline-offset: 2px;
+}

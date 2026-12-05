@@ -6,11 +6,9 @@ import { getPlayerHistory } from "../../lib/server/player";
 import type { Language } from "../../lib/site-preferences";
 import { Utils } from "../../utils/Utils";
 import { AppLink as Link } from "../AppLink";
-import {
-  PlayerDateTime,
-  PlayerRatingChange,
-} from "../classic/PlayerFormatting";
+import { PlayerRatingChange } from "../classic/PlayerFormatting";
 import { CharacterPortrait } from "./CharacterPortrait";
+import { HistoryTime } from "./HistoryTime";
 import playerStyles from "./player.module.css";
 import styles from "./player-history.module.css";
 
@@ -59,6 +57,7 @@ export function LadderPlayerHistory({
   const messages = getMessages(language).player;
   const navigationMessages = getMessages(language).ladder;
   const matches = data?.groups.flatMap((group) => group.matches) ?? [];
+  const now = Date.now();
   const previous = (
     <>
       <PageArrow previous />
@@ -206,7 +205,11 @@ export function LadderPlayerHistory({
                                 {match.opponent_character_short}
                               </span>
                             </Link>
-                            <PlayerDateTime value={match.timestamp} />
+                            <HistoryTime
+                              value={match.timestamp}
+                              language={language}
+                              now={now}
+                            />
                           </span>
                         </span>
                       </span>
