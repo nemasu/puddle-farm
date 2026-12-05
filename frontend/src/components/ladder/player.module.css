@@ -205,87 +205,6 @@
 .chart :global(.MuiBox-root) {
   margin-top: 15px;
 }
-.scroll {
-  overflow-x: auto;
-}
-.scroll table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.8rem;
-  white-space: nowrap;
-}
-.scroll th,
-.scroll td {
-  padding: 8px;
-  text-align: left;
-  border-bottom: 1px solid var(--line);
-}
-.scroll th {
-  background: var(--solid);
-  color: #fff;
-}
-.pagination {
-  display: flex;
-  gap: 10px;
-  margin: 12px 0;
-}
-.pagination a {
-  border: 2px solid var(--frame);
-  padding: 4px 14px;
-  text-decoration: none;
-  font-weight: 900;
-}
-.pagination a:hover {
-  background: var(--solid);
-  color: #fff;
-}
-.historyGroups {
-  display: grid;
-  gap: 10px;
-}
-.match {
-  border: 1px solid var(--line);
-}
-.match summary {
-  padding: 12px;
-  cursor: pointer;
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr) minmax(60px, 0.6fr);
-  gap: 12px;
-  align-items: center;
-  border-left: 5px solid var(--red);
-}
-.match summary::before {
-  content: "+";
-  position: absolute;
-  margin-left: -10px;
-  font-size: 0.65rem;
-}
-.match[open] summary {
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
-}
-.match[open] summary::before {
-  content: "−";
-}
-.matchTime {
-  font-size: 0.75rem;
-}
-.match summary small {
-  display: block;
-  font-size: 0.75rem;
-}
-.opponent {
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
-.result {
-  text-align: right;
-  font-weight: 900;
-}
-.matchBody {
-  padding: 12px;
-}
 .profile {
   border: 3px solid var(--frame);
   background: var(--surface);
@@ -355,18 +274,6 @@
   }
   .panel h2 {
     font-size: 1.2rem;
-  }
-  .match summary {
-    grid-template-columns: minmax(0, 1fr) minmax(55px, 0.4fr);
-    gap: 6px;
-    padding: 10px;
-  }
-  .matchTime {
-    grid-column: 1 / -1;
-  }
-  .matchTime small {
-    display: inline;
-    margin-left: 10px;
   }
   .chart {
     min-height: 320px;
@@ -548,20 +455,6 @@
   min-width: 0;
   text-decoration: none;
 }
-.winRatePortrait {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  overflow: hidden;
-  box-sizing: border-box;
-  border: 1px solid var(--line);
-  background: var(--surface-muted);
-}
-.winRatePortrait img {
-  position: absolute;
-  max-width: none;
-  height: auto;
-}
 .winRateDetails {
   display: grid;
   grid-column: 2;
@@ -634,8 +527,7 @@
     font-size: 0.75rem;
   }
   .winRatePortrait {
-    width: 40px;
-    height: 40px;
+    --portrait-size: 40px;
   }
   .winRateName {
     white-space: normal;
@@ -644,15 +536,4 @@
   .winRateStats small {
     font-size: 0.6rem;
   }
-}
-
-.match[data-result="win"] summary {
-  border-left-color: #4caf50;
-}
-
-.opponent .badge {
-  background: var(--solid);
-  font-size: 0.65rem;
-  margin: 2px 4px;
-  vertical-align: middle;
 }
