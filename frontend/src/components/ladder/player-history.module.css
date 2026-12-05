@@ -1,0 +1,343 @@
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.heading > div {
+  min-width: 0;
+}
+.heading .title {
+  margin: 0;
+}
+.range {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+}
+.pagination {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+.pagination a,
+.pagination button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 700 0.75rem var(--body);
+  text-decoration: none;
+}
+.pagination a:hover {
+  background: var(--paper);
+}
+.pagination button:disabled {
+  color: var(--muted);
+  opacity: 0.45;
+}
+.viewport {
+  max-height: 600px;
+  overflow: auto;
+  margin-right: -14px;
+  padding-right: 14px;
+  scrollbar-gutter: stable;
+}
+.matches {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(4, max-content);
+  column-gap: 16px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+/* Shared content-sized columns keep every series aligned, including long deltas. */
+.matches > li,
+.match,
+.summary {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+.match::details-content {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.matches > li + li {
+  border-top: 1px solid var(--line);
+}
+.summary {
+  gap: 16px;
+  align-items: center;
+  padding: 8px;
+  line-height: 1.35;
+  list-style: none;
+  cursor: pointer;
+}
+.summary::-webkit-details-marker {
+  display: none;
+}
+.summary::marker {
+  content: "";
+}
+.summary:hover,
+.summary:focus-visible,
+.match[open] {
+  background: var(--paper);
+}
+.summary:focus-visible {
+  outline: 2px solid var(--red-ink);
+  outline-offset: -2px;
+}
+.identity {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.portrait {
+  --portrait-size: 36px;
+}
+.identityText {
+  grid-column: 2;
+  min-width: 0;
+}
+.nameLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.opponent {
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.opponent:hover,
+.character:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tag {
+  max-width: 40%;
+  overflow: hidden;
+  padding: 1px 3px;
+  border: 1px solid currentColor;
+  font-size: 0.6rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.metadata {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.65rem;
+}
+.character {
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  text-overflow: ellipsis;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rating {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-inline-end: 8px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.score {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.scoreDivider {
+  color: var(--muted);
+}
+.outcome {
+  display: inline-flex;
+  align-items: baseline;
+  flex: none;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: inherit;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.outcome svg {
+  flex: none;
+  transform: translateY(2px);
+}
+.game[data-result="win"] .outcome {
+  color: var(--ladder-rating-gain);
+}
+.game[data-result="loss"] .outcome {
+  color: var(--ladder-rating-loss);
+}
+.change {
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.summary > .score,
+.summary > .change {
+  justify-self: end;
+}
+.zeroChange {
+  color: var(--muted);
+}
+.chevron {
+  color: var(--muted);
+}
+.match[open] .chevron {
+  transform: rotate(180deg);
+}
+.matchBody {
+  margin: 0 4px 10px;
+  border-top: 1px solid var(--line);
+}
+.games {
+  display: grid;
+  grid-template-columns: max-content minmax(0, max-content) minmax(20px, 1fr) max-content;
+  column-gap: 12px;
+  padding: 0 8px;
+  margin: 0;
+  list-style: none;
+}
+.game {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding: 7px 0;
+  line-height: 1.4;
+}
+.game + .game {
+  border-top: 1px solid var(--line);
+}
+.gameOpponent {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.gameTime {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.timeSeparator {
+  flex: none;
+}
+.game > .change {
+  text-align: right;
+}
+.game .change {
+  font-size: 0.9375rem;
+}
+.game .change > span {
+  font-size: inherit;
+}
+.screenReaderOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .pagination a,
+  .pagination button {
+    width: 36px;
+    padding: 4px;
+  }
+  .pagination .pageLabel {
+    display: none;
+  }
+  .viewport {
+    max-height: 520px;
+    margin-right: -8px;
+    padding-right: 8px;
+  }
+  .matches {
+    grid-template-columns: minmax(0, 1fr) repeat(3, max-content);
+    column-gap: 10px;
+  }
+  .summary {
+    gap: 10px;
+    padding: 8px 4px;
+  }
+  .identity {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .portrait {
+    --portrait-size: 32px;
+  }
+  .opponent {
+    font-size: 0.75rem;
+  }
+  .tag {
+    font-size: 0.55rem;
+  }
+  .metadata {
+    gap: 5px;
+    font-size: 0.6rem;
+  }
+  .rating {
+    display: none;
+  }
+  .chevron {
+    width: 12px;
+    height: 12px;
+  }
+  .games {
+    column-gap: 6px;
+  }
+  .gameTime {
+    gap: 4px;
+    font-size: 0.6875rem;
+  }
+}
+@media (max-width: 380px) {
+  .games {
+    column-gap: 4px;
+  }
+  .game .outcome,
+  .gameOpponent {
+    font-size: 0.6875rem;
+  }
+  .game .change {
+    font-size: 0.875rem;
+  }
+}
