@@ -548,20 +548,6 @@
   min-width: 0;
   text-decoration: none;
 }
-.winRatePortrait {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  overflow: hidden;
-  box-sizing: border-box;
-  border: 1px solid var(--line);
-  background: var(--surface-muted);
-}
-.winRatePortrait img {
-  position: absolute;
-  max-width: none;
-  height: auto;
-}
 .winRateDetails {
   display: grid;
   grid-column: 2;
@@ -634,8 +620,7 @@
     font-size: 0.75rem;
   }
   .winRatePortrait {
-    width: 40px;
-    height: 40px;
+    --portrait-size: 40px;
   }
   .winRateName {
     white-space: normal;

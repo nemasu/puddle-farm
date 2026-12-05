@@ -1,11 +1,11 @@
 "use client";
 import { type CSSProperties, useState } from "react";
 import type { Matchup } from "../../interfaces/PlayerMatchups";
-import { getCharacterPortrait } from "../../lib/character-portraits";
 import { getMessages } from "../../lib/i18n";
 import { characterLabel } from "../../lib/ladder-characters";
 import type { Language } from "../../lib/site-preferences";
 import { AppLink as Link } from "../AppLink";
+import { CharacterPortrait } from "./CharacterPortrait";
 import styles from "./player.module.css";
 import { WinRateFilters, type WinRateSort } from "./WinRateFilters";
 
@@ -34,7 +34,6 @@ export function WinRateList({
       <div className={styles.winRateViewport}>
         <div className={styles.winRates}>
           {rows.map((row) => {
-            const portrait = getCharacterPortrait(row.char_short);
             const rate = (row.wins / row.total_games) * 100;
             return (
               <div className={styles.winRateRow} key={row.char_short}>
@@ -47,24 +46,10 @@ export function WinRateList({
                     language,
                   )}
                 >
-                  {portrait && (
-                    <span className={styles.winRatePortrait} aria-hidden="true">
-                      {/* biome-ignore lint/performance/noImgElement: crops the existing transparent character art without an optimizer request. */}
-                      <img
-                        src={`/ladder/characters/${portrait.art}.webp`}
-                        width={1600}
-                        height={1600}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        style={{
-                          width: `${(1600 / portrait.size) * 100}%`,
-                          left: `${(-portrait.x / portrait.size) * 100}%`,
-                          top: `${(-portrait.y / portrait.size) * 100}%`,
-                        }}
-                      />
-                    </span>
-                  )}
+                  <CharacterPortrait
+                    short={row.char_short}
+                    className={styles.winRatePortrait}
+                  />
                   <span className={styles.winRateDetails}>
                     <span className={styles.winRateName}>
                       {characterLabel(row.char_short, row.char_name, language)}

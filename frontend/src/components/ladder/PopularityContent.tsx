@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { PopularityResult } from "../../interfaces/API";
 import { getMessages } from "../../lib/i18n";
-import { characterLabel, getCharacterArt } from "../../lib/ladder-characters";
+import { characterLabel } from "../../lib/ladder-characters";
 import { firstParam, type PageSearchParams } from "../../lib/pagination";
 import {
   parsePopularitySort,
@@ -12,6 +12,7 @@ import { getCharacters } from "../../lib/server/characters";
 import type { Language } from "../../lib/site-preferences";
 import { AppLink as Link } from "../AppLink";
 import { PlayerDateTime } from "../classic/PlayerFormatting";
+import { CharacterPortrait } from "./CharacterPortrait";
 import shared from "./ladder.module.css";
 import styles from "./popularity.module.css";
 import { StatisticsNavigation } from "./StatisticsNavigation";
@@ -211,9 +212,6 @@ export async function LadderPopularityContent({
                       <tbody>
                         {sortPopularityData(entries, state).map((row) => {
                           const short = characterCodes.get(row.name);
-                          const art = short
-                            ? getCharacterArt(short)
-                            : undefined;
                           const name = short
                             ? characterLabel(short, row.name, language)
                             : row.name;
@@ -221,14 +219,10 @@ export async function LadderPopularityContent({
                             total > 0 ? (row.value / total) * 100 : 0;
                           const label = (
                             <>
-                              {art && (
-                                // biome-ignore lint/performance/noImgElement: decorative local character art with fixed dimensions.
-                                <img
-                                  src={`/ladder/characters/${art.art}.webp`}
-                                  width={44}
-                                  height={44}
-                                  loading="lazy"
-                                  alt=""
+                              {short && (
+                                <CharacterPortrait
+                                  short={short}
+                                  className={styles.portrait}
                                 />
                               )}
                               <span>{name}</span>

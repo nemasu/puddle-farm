@@ -67,10 +67,6 @@
   text-decoration: none;
   overflow-wrap: anywhere;
 }
-.character img {
-  flex-shrink: 0;
-  object-fit: contain;
-}
 .character:hover {
   text-decoration: underline;
 }
@@ -117,9 +113,8 @@
     font-size: 0.8rem;
     gap: 5px;
   }
-  .character img {
-    width: 30px;
-    height: 36px;
+  .portrait {
+    --portrait-size: 36px;
   }
   .tableWrap tbody td:nth-child(2) {
     min-width: 64px;
