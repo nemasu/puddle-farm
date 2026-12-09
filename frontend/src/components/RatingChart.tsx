@@ -16,10 +16,14 @@ import {
   Typography,
 } from "@mui/material";
 import { SvgLineChart } from "@puddle-farm/svg-chart";
-import { type ChangeEvent, useEffect, useState } from "react";
+import { type ChangeEvent, useEffect, useMemo, useState } from "react";
 import type { RatingsResponse } from "../interfaces/API";
 import type { RatingChartProps } from "../interfaces/Player";
-import { formatDisplayTime } from "../lib/display-preferences";
+import {
+  formatDisplayTime,
+  utcDate,
+  validTimeZone,
+} from "../lib/display-preferences";
 import { getMessages } from "../lib/i18n";
 import { Utils } from "../utils/Utils";
 import { usePreferencesContext } from "./DisplayPreferences";
@@ -285,6 +289,35 @@ const RatingChart = ({
   }));
   const number = new Intl.NumberFormat(language);
 
+  const dayMarkers = useMemo(() => {
+    if (history === null) return [];
+    const timeZone = preferences?.useLocalTime
+      ? (validTimeZone(preferences.timeZone) ?? "UTC")
+      : "UTC";
+    const dayKey = new Intl.DateTimeFormat("en", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    const dayLabel = new Intl.DateTimeFormat(language, {
+      timeZone,
+      day: "numeric",
+      month: "short",
+    });
+    const firstOfDay = new Map<string, { index: number; date: Date }>();
+    history.points.forEach((point, index) => {
+      const date = utcDate(point.timestamp);
+      if (!date) return;
+      const key = dayKey.format(date);
+      if (!firstOfDay.has(key)) firstOfDay.set(key, { index, date });
+    });
+    return Array.from(firstOfDay.values(), ({ index, date }) => ({
+      x: index,
+      label: dayLabel.format(date),
+    }));
+  }, [history, language, preferences]);
+
   function formatTimestamp(timestamp: string) {
     if (timestamp === "Now") return messages.now;
     return preferences
@@ -417,6 +450,7 @@ const RatingChart = ({
             className="player-rating-plot"
             points={history.points}
             referenceLines={thresholds}
+            verticalLines={dayMarkers}
             label={chartTitle}
             formatY={number.format}
             tooltip={({ x, y }) => (
