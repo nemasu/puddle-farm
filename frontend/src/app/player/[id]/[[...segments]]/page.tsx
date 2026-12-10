@@ -95,7 +95,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
       <LadderPlayerContent
         player={player}
         selected={selected}
-        pagination={pagination}
+        pagination={route.segments?.[1] ? pagination : { count: 30, offset: 0 }}
         language={presentation.language}
         view={view}
       />
