@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { characterImages } from "../../lib/character-images";
 import { getMessages } from "../../lib/i18n";
 import { characterLabel, getCharacter } from "../../lib/ladder-characters";
 import type { RankingEntry } from "../../lib/rankings";
@@ -27,7 +28,7 @@ function CharacterArt({ player }: { player: LadderRow }) {
       <span className={styles.artImage} style={focus}>
         {/* biome-ignore lint/performance/noImgElement: decorative local art has fixed source geometry and no optimizer request. */}
         <img
-          src={`/ladder/characters/${character.art}.webp`}
+          src={characterImages[character.art].src}
           alt=""
           width={1600}
           height={1600}

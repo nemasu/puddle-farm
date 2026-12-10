@@ -1,10 +1,11 @@
+import type { characterImages } from "./character-images";
 import type { Language } from "./site-preferences";
 
 type Character = {
   en: string;
   ko: string;
   ja: string;
-  art: string;
+  art: keyof typeof characterImages;
   ranking: {
     x: number;
     y: number;

@@ -1,6 +1,8 @@
 import localFont from "next/font/local";
 import Image from "next/image";
 import type { ReactNode } from "react";
+import discordMark from "../../../public/discord-mark-white.svg";
+import patreonMark from "../../../public/patreon-mark-white.svg";
 import { getMessages } from "../../lib/i18n";
 import { getIngestionStatus } from "../../lib/server/ingestion";
 import { getRequestPresentation } from "../../lib/server/site-preferences";
@@ -104,12 +106,7 @@ export async function LadderLayout({
               rel="noopener noreferrer"
               aria-label={messages.common.discord}
             >
-              <Image
-                src="/discord-mark-white.svg"
-                width={26}
-                height={20}
-                alt=""
-              />
+              <Image src={discordMark} width={26} height={20} alt="" />
             </a>
             <a
               href="https://patreon.com/nemasu"
@@ -117,12 +114,7 @@ export async function LadderLayout({
               rel="noopener noreferrer"
               aria-label={messages.common.patreon}
             >
-              <Image
-                src="/patreon-mark-white.svg"
-                width={24}
-                height={24}
-                alt=""
-              />
+              <Image src={patreonMark} width={24} height={24} alt="" />
             </a>
           </div>
           <Link
