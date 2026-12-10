@@ -26,14 +26,6 @@
   min-width: 0;
   margin: 0;
 }
-.winRatePeriod {
-  grid-column: 2;
-  flex: none;
-  padding: 4px 0;
-  color: var(--muted);
-  font: 400 0.75rem var(--body);
-  white-space: nowrap;
-}
 .matchupPeriod {
   grid-column: 2;
   max-width: 140px;
@@ -93,7 +85,7 @@
   margin: 0;
   color: var(--muted);
   font-size: 0.7rem;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
 }
 .matchupSummary b {
@@ -101,24 +93,14 @@
   font-size: 0.85rem;
 }
 .matchupBody {
-  --matchup-view-height: 368px;
-  height: var(--matchup-view-height);
+  min-height: 280px;
 }
 .matchupView {
-  height: 100%;
-  min-height: 0;
-}
-.matchupView[data-matchup-view="bars"]:not([hidden]) {
-  display: flex;
-  flex-direction: column;
-}
-.matchupTierList {
-  overflow: auto;
-  margin-right: -14px;
-  padding-right: 22px;
+  min-width: 0;
 }
 .winRates {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 .winRateRow {
   display: grid;
@@ -128,7 +110,7 @@
   padding: 8px;
   border-bottom: 1px solid var(--line);
   font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .winRateRow:last-child {
   border-bottom: 0;
@@ -151,8 +133,6 @@
   height: 8px;
   background: var(--surface-muted);
   border: 1px solid var(--frame);
-}
-.winRateTrack {
   width: 100%;
   appearance: none;
   border-radius: 0;
@@ -169,17 +149,7 @@
 .winRateTrack::-moz-meter-bar {
   background: var(--win-color);
 }
-.winRateViewport {
-  height: 320px;
-  overflow: auto;
-  margin-right: -14px;
-  padding-right: 14px;
-}
-.matchupView[data-matchup-view="bars"] > .winRateViewport {
-  flex: 1;
-  min-height: 0;
-  height: auto;
-}
+
 .winRateCharacter {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
@@ -237,17 +207,6 @@
   }
   .matchupViewLabel {
     display: none;
-  }
-  .matchupBody {
-    --matchup-view-height: 410px;
-  }
-  .matchupTierList {
-    margin-right: -8px;
-    padding-right: 16px;
-  }
-  .winRateViewport {
-    margin-right: -8px;
-    padding-right: 10px;
   }
   .winRateRow {
     grid-template-columns: minmax(0, 1fr) 76px;
