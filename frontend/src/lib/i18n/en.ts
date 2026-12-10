@@ -130,6 +130,7 @@ export const en = {
     updating: "Updating...",
   },
   player: {
+    allCharacters: "All",
     badges: "Badges",
     expandList: "Expand list",
     collapseList: "Collapse",

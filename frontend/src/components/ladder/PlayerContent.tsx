@@ -26,6 +26,7 @@ import {
 import Matchup from "../PlayerMatchup";
 import RatingChart from "../RatingChart";
 import { CharacterStats } from "./CharacterStats";
+import { PlayerCharacters } from "./PlayerCharacters";
 import { LadderPlayerHistory, loadPlayerHistory } from "./PlayerHistory";
 import { ProfileList } from "./ProfileList";
 import styles from "./player.module.css";
@@ -237,36 +238,13 @@ export async function LadderPlayerContent({
             <CharacterStats character={selected} language={language} />
           </div>
         )}
-        <h2 className={styles.label}>{messages.characters}</h2>
-        <nav className={styles.characters} aria-label={messages.characters}>
-          {[...player.ratings]
-            .sort((a, b) => b.rating - a.rating)
-            .map((rating) => (
-              <Link
-                key={rating.char_short}
-                href={`/player/${player.id}/${encodeURIComponent(rating.char_short)}`}
-                aria-current={
-                  rating.char_short === character ? "page" : undefined
-                }
-              >
-                {Utils.displayRankIcon(rating.rating, "40px", rating.is_legend)}
-                <span>
-                  <b>
-                    {characterLabel(
-                      rating.char_short,
-                      rating.character,
-                      language,
-                    )}
-                  </b>
-                  <small>
-                    {Utils.displayRating(rating.rating)} ·{" "}
-                    {rating.match_count.toLocaleString(language)}{" "}
-                    {messages.games}
-                  </small>
-                </span>
-              </Link>
-            ))}
-        </nav>
+        <PlayerCharacters
+          key={player.id}
+          id={player.id}
+          ratings={player.ratings}
+          character={character}
+          language={language}
+        />
         <div className={styles.main}>
           {selected && character ? (
             <>
