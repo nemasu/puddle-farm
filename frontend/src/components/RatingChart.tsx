@@ -209,11 +209,6 @@ const RatingChart = ({
                 };
 
         if (!showPreVanquisher) {
-          // if the user has less than 100 games, select his total game number
-          if (total_games < 100) {
-            setDuration(total_games.toString());
-          }
-
           // Clamp duration to total_games if not in available options (on character change for example)
           const items =
             total_games < 100
