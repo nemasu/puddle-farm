@@ -5,6 +5,7 @@ import type {
   PlayerResponsePlayer,
 } from "../../interfaces/API";
 import { API_ENDPOINT } from "../../lib/api-endpoint";
+import { characterImages } from "../../lib/character-images";
 import { getMessages } from "../../lib/i18n";
 import { characterLabel, getCharacter } from "../../lib/ladder-characters";
 import type { Pagination } from "../../lib/pagination";
@@ -155,7 +156,7 @@ export async function LadderPlayerContent({
           >
             {/* biome-ignore lint/performance/noImgElement: decorative local character art, no optimizer request. */}
             <img
-              src={`/ladder/characters/${selectedCharacter.art}.webp`}
+              src={characterImages[selectedCharacter.art].src}
               width={1600}
               height={1600}
               alt=""

@@ -1,4 +1,5 @@
 import { Typography } from "@mui/material";
+import ratingIcons from "../../public/RatingIcon.png";
 import { StorageUtils } from "./storage";
 
 const numberFormatter = new Intl.NumberFormat("en-US");
@@ -199,7 +200,7 @@ const Utils = {
           width: size,
           minWidth: size,
           height: size,
-          backgroundImage: "url(/RatingIcon.png)",
+          backgroundImage: `url(${ratingIcons.src})`,
           backgroundSize: `${scaledSpriteSheetWidth}px ${scaledSpriteSheetHeight}px`,
           backgroundPosition: `-${scaledPositionX}px -${scaledPositionY}px`,
           backgroundRepeat: "no-repeat",
