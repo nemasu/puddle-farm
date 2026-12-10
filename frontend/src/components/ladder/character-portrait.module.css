@@ -1,0 +1,16 @@
+.portrait {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--portrait-size, 44px);
+  height: var(--portrait-size, 44px);
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  background: var(--surface-muted);
+}
+.portrait img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
