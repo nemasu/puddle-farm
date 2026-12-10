@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 import type {
   PlayerResponse,
   PlayerResponsePlayer,
@@ -6,28 +6,25 @@ import type {
 import { API_ENDPOINT } from "../../lib/api-endpoint";
 import { characterImages } from "../../lib/character-images";
 import { getMessages } from "../../lib/i18n";
-import { characterLabel, getCharacter } from "../../lib/ladder-characters";
+import { getCharacter } from "../../lib/ladder-characters";
 import type { Pagination } from "../../lib/pagination";
+import type { PlayerView } from "../../lib/player";
 import {
+  getPlayerActivity,
   getPlayerChartData,
   getPlayerComment,
   getPlayerMatchupData,
   optionalJson,
 } from "../../lib/server/player";
 import type { Language } from "../../lib/site-preferences";
-import { Utils } from "../../utils/Utils";
 import { AppLink as Link } from "../AppLink";
 import { PlayerAvatar } from "../classic/PlayerAvatar";
-import {
-  PlayerAutoRefresh,
-  PlayerProfileRefresh,
-  PlayerSync,
-} from "../classic/PlayerControls";
+import { PlayerProfileRefresh } from "../classic/PlayerControls";
 import Matchup from "../PlayerMatchup";
 import RatingChart from "../RatingChart";
 import { CharacterStats } from "./CharacterStats";
+import { PlayerActivityContent } from "./PlayerActivity";
 import { PlayerCharacters } from "./PlayerCharacters";
-import { LadderPlayerHistory, loadPlayerHistory } from "./PlayerHistory";
 import { ProfileList } from "./ProfileList";
 import styles from "./player.module.css";
 
@@ -72,6 +69,7 @@ async function Comment({ id }: { id: bigint }) {
   const comment = await getPlayerComment(id);
   return comment ? <p className={styles.comment}>{comment}</p> : null;
 }
+
 async function Chart({
   player,
   selected,
@@ -90,7 +88,6 @@ async function Chart({
   );
   return (
     <RatingChart
-      key={`${player.id}-${selected.char_short}`}
       player_id={player.id}
       char_short={selected.char_short}
       API_ENDPOINT={API_ENDPOINT}
@@ -113,7 +110,6 @@ async function Matchups({
   const data = await getPlayerMatchupData(player.id, selected.char_short);
   return (
     <Matchup
-      key={`${player.id}-${selected.char_short}`}
       player_id={player.id}
       char_short={selected.char_short}
       API_ENDPOINT={API_ENDPOINT}
@@ -128,28 +124,126 @@ async function Matchups({
 export async function LadderPlayerContent({
   player,
   selected,
-  character,
   pagination,
   language,
+  view,
 }: {
   player: PlayerResponse;
   selected: PlayerResponsePlayer | null;
-  character?: string;
   pagination: Pagination;
   language: Language;
+  view: PlayerView;
 }) {
   const messages = getMessages(language).player;
   const [history, aliases] = await Promise.all([
-    selected && character
-      ? loadPlayerHistory(player, character, pagination)
+    selected && view === "history"
+      ? getPlayerActivity(player.id, selected, pagination)
       : null,
     optionalJson<string[]>(`/alias/${player.id}`),
   ]);
-  const selectedCharacter = selected ? getCharacter(selected.char_short) : null;
+  const character = selected?.char_short;
+  const selectedCharacter = character ? getCharacter(character) : null;
   const totalGames = player.ratings.reduce(
     (sum, rating) => sum + rating.match_count,
     0,
   );
+  const characterRoster = (
+    <PlayerCharacters
+      key={player.id}
+      id={player.id}
+      ratings={player.ratings}
+      character={character}
+      language={language}
+      view={view}
+    />
+  );
+
+  let content: ReactNode;
+  if (!selected) {
+    content = (
+      <>
+        {characterRoster}
+        <p>
+          {player.ratings.length ? messages.noCharacter : messages.noRatings}
+        </p>
+      </>
+    );
+  } else if (view === "history") {
+    content = (
+      <PlayerActivityContent
+        key={`${player.id}-${character}-${pagination.count}-${pagination.offset}`}
+        id={player.id}
+        character={selected.char_short}
+        pagination={pagination}
+        initialData={history}
+        language={language}
+        characters={characterRoster}
+        characterSummary={
+          <div className={`${styles.panel} ${styles.characterHeader}`}>
+            <CharacterStats character={selected} language={language} />
+          </div>
+        }
+      />
+    );
+  } else {
+    content = (
+      <div className={styles.workspace}>
+        {characterRoster}
+        <section
+          className={styles.panel}
+          aria-labelledby={
+            view === "rating" ? "player-chart-title" : "player-matchups-title"
+          }
+        >
+          <Link
+            className={styles.backLink}
+            href={`/player/${player.id}/${encodeURIComponent(selected.char_short)}`}
+            scroll={false}
+          >
+            ← {messages.backToPlayer}
+          </Link>
+          {view === "rating" ? (
+            <div className={styles.ratingChart}>
+              <h2 id="player-chart-title">{messages.chart}</h2>
+              <Suspense
+                key={`${player.id}-${character}-chart`}
+                fallback={<p>{messages.loadingChart}</p>}
+              >
+                <Chart
+                  player={player}
+                  selected={selected}
+                  language={language}
+                />
+              </Suspense>
+              <noscript>
+                <p>{messages.chartNoscript}</p>
+              </noscript>
+            </div>
+          ) : (
+            <Suspense
+              key={`${player.id}-${character}-matchups`}
+              fallback={
+                <>
+                  <h2 id="player-matchups-title">{messages.matchups}</h2>
+                  <p>{messages.loadingMatchups}</p>
+                  <noscript>
+                    <Link href="/matchup">{messages.matchupsNoscript}</Link>
+                  </noscript>
+                </>
+              }
+            >
+              <Matchups
+                player={player}
+                selected={selected}
+                language={language}
+              />
+            </Suspense>
+          )}
+        </section>
+      </div>
+    );
+  }
+
   return (
     <>
       <header className={styles.profile}>
@@ -232,100 +326,8 @@ export async function LadderPlayerContent({
           language={language}
         />
       </header>
-      <div className={styles.content}>
-        {selected && (
-          <div className={`${styles.panel} ${styles.characterHeader}`}>
-            <CharacterStats character={selected} language={language} />
-          </div>
-        )}
-        <PlayerCharacters
-          key={player.id}
-          id={player.id}
-          ratings={player.ratings}
-          character={character}
-          language={language}
-        />
-        <div className={styles.main}>
-          {selected && character ? (
-            <>
-              <div className={styles.selected}>
-                <h2>
-                  {characterLabel(character, selected.character, language)} ·{" "}
-                  {Utils.displayRating(selected.rating)}
-                </h2>
-                <PlayerSync playerId={player.id} language={language} />
-              </div>
-              <PlayerAutoRefresh
-                key={`${player.id}-${character}`}
-                language={language}
-              />
-              <section
-                className={`${styles.panel} ${styles.ratingChart}`}
-                aria-labelledby="player-chart-title"
-              >
-                <h2 id="player-chart-title">{messages.chart}</h2>
-                <Suspense
-                  key={`${player.id}-${character}-chart`}
-                  fallback={<p>{messages.loadingChart}</p>}
-                >
-                  <Chart
-                    player={player}
-                    selected={selected}
-                    language={language}
-                  />
-                </Suspense>
-                <noscript>
-                  <p>{messages.chartNoscript}</p>
-                </noscript>
-              </section>
-              <section
-                className={styles.panel}
-                aria-labelledby="player-matchups-title"
-              >
-                <Suspense
-                  key={`${player.id}-${character}-matchups`}
-                  fallback={
-                    <>
-                      <div className={styles.winRateHeading}>
-                        <h2 id="player-matchups-title">{messages.matchups}</h2>
-                      </div>
-                      <div className={styles.matchupToolbar}>
-                        <span className={styles.winRatePeriod}>
-                          {messages.threeMonths}
-                        </span>
-                      </div>
-                      <div className={styles.matchupBody}>
-                        <p role="status">{messages.loadingMatchups}</p>
-                      </div>
-                      <noscript>
-                        <Link href="/matchup">{messages.matchupsNoscript}</Link>
-                      </noscript>
-                    </>
-                  }
-                >
-                  <Matchups
-                    player={player}
-                    selected={selected}
-                    language={language}
-                  />
-                </Suspense>
-              </section>
-              <LadderPlayerHistory
-                player={player}
-                character={character}
-                pagination={pagination}
-                data={history}
-                language={language}
-              />
-            </>
-          ) : (
-            <p>
-              {player.ratings.length
-                ? messages.noCharacter
-                : messages.noRatings}
-            </p>
-          )}
-        </div>
+      <div className={styles.content} id="player-content">
+        {content}
       </div>
     </>
   );

@@ -5,11 +5,17 @@ import type {
   MatchupResponse,
   PlayerGamesResponse,
   PlayerResponse,
+  PlayerResponsePlayer,
   RatingsResponse,
 } from "../../interfaces/API";
 import type { Matchups } from "../../interfaces/PlayerMatchups";
 import type { Pagination } from "../pagination";
-import { buildPlayerHistory, historyRequest, normalizePlayer } from "../player";
+import {
+  buildPlayerActivity,
+  buildPlayerHistory,
+  historyRequest,
+  normalizePlayer,
+} from "../player";
 import { fetchApi, readApiResponse, readJson } from "./api";
 
 export const getPlayer = cache(async (id: bigint) =>
@@ -90,3 +96,16 @@ export const getPlayerMatchupData = cache(
     };
   },
 );
+
+export async function getPlayerActivity(
+  id: bigint,
+  selected: PlayerResponsePlayer,
+  pagination: Pagination,
+) {
+  const { count, offset } = historyRequest(pagination);
+  // One extra match tells us whether there is another page.
+  const data = await optionalJson<PlayerGamesResponse>(
+    `/player/${id}/${encodeURIComponent(selected.char_short)}/history?count=${count + 1}&offset=${offset}`,
+  );
+  return data ? buildPlayerActivity(data, selected.rating, pagination) : null;
+}

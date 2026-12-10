@@ -169,7 +169,7 @@ export async function checkLadderThemeBrowser({ call, evaluate, navigate, waitFo
     const deltaColor = 'getComputedStyle(document.querySelector("[data-player-history] summary [data-rating-change] .MuiTypography-root")).color';
     assert.equal(await evaluate(deltaColor), "rgb(114, 215, 138)");
     await call("Emulation.setScriptExecutionDisabled", { value: false });
-    await navigate(`${baseURL}/player/9007199254740993/SO/2/0`);
+    await navigate(`${baseURL}/player/9007199254740993/SO?view=rating`);
     await waitFor(chartHasThresholdColor(154, 97, 207));
     const [darkSeries, darkSwatch, darkAxisText] = await evaluate(ratingChartColors);
     assert.equal(darkSeries, darkSwatch);

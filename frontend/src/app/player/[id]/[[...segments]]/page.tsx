@@ -6,6 +6,7 @@ import { LadderPlayerContent } from "../../../../components/ladder/PlayerContent
 import { getPageCopy } from "../../../../lib/i18n/classic";
 import { characterLabel } from "../../../../lib/ladder-characters";
 import { playerMetadata } from "../../../../lib/metadata";
+import { firstParam, type PageSearchParams } from "../../../../lib/pagination";
 import { parsePlayerRoute } from "../../../../lib/player";
 import { ApiError } from "../../../../lib/server/api";
 import { getPlayer } from "../../../../lib/server/player";
@@ -17,7 +18,10 @@ import {
 } from "../../../../utils/playerUtils";
 import { Utils } from "../../../../utils/Utils";
 
-type Props = { params: Promise<{ id: string; segments?: string[] }> };
+type Props = {
+  params: Promise<{ id: string; segments?: string[] }>;
+  searchParams: Promise<PageSearchParams>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const route = await params;
@@ -55,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function PlayerPage({ params }: Props) {
+export default async function PlayerPage({ params, searchParams }: Props) {
   const route = await params;
   const parsed = parsePlayerRoute(route.id, route.segments);
   if (!parsed) notFound();
@@ -81,16 +85,22 @@ export default async function PlayerPage({ params }: Props) {
   if (!character && player.ratings.length)
     redirect(`/player/${id}/${findHighestRatedChar(player.ratings)}`);
   const selected = character ? findCharData(player.ratings, character) : null;
-  if (presentation.design === "ladder")
+  if (presentation.design === "ladder") {
+    const requestedView = firstParam((await searchParams).view);
+    const view =
+      requestedView === "matchups" || requestedView === "rating"
+        ? requestedView
+        : "history";
     return (
       <LadderPlayerContent
         player={player}
         selected={selected}
-        character={character}
         pagination={pagination}
         language={presentation.language}
+        view={view}
       />
     );
+  }
   return (
     <PlayerContent
       player={player}

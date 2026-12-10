@@ -1,6 +1,12 @@
-import type { PlayerGamesResponse, PlayerResponse } from "../interfaces/API";
+import type {
+  PlayerGamesResponse,
+  PlayerResponse,
+  PlayerSet,
+} from "../interfaces/API";
 import { groupMatches } from "../utils/player";
 import { type Pagination, parsePagination } from "./pagination";
+
+export type PlayerView = "history" | "matchups" | "rating";
 
 export function parsePlayerRoute(rawId: string, segments: string[] = []) {
   const id = normalizePlayerId(rawId);
@@ -9,7 +15,7 @@ export function parsePlayerRoute(rawId: string, segments: string[] = []) {
     id === null ||
     segments.length > 3 ||
     !pagination ||
-    !Number.isSafeInteger(pagination.count + 1)
+    !Number.isSafeInteger(pagination.count + 2)
   )
     return null;
   return { id, character: segments[0], pagination };
@@ -59,4 +65,95 @@ export function buildPlayerHistory(
     tags: data.tags,
     showNext: matches.length - overlap >= pagination.count,
   };
+}
+
+export type PlayerActivityMatch = PlayerSet & { ratingChange: number | null };
+
+export type PlayerActivity = {
+  matches: PlayerActivityMatch[];
+  tags: PlayerGamesResponse["tags"];
+  hasMore: boolean;
+  nextOffset: number;
+  now: number;
+};
+
+export function buildPlayerActivity(
+  data: PlayerGamesResponse,
+  currentRating: number,
+  pagination: Pagination,
+): PlayerActivity {
+  const overlap = pagination.offset > 0 ? 1 : 0;
+  const limit = pagination.count + overlap;
+  let newerRating = overlap ? data.history[0]?.own_rating_value : currentRating;
+  const matches: PlayerActivityMatch[] = [];
+  for (const match of data.history.slice(overlap, limit)) {
+    const ratingChange =
+      match.own_rating_value && newerRating
+        ? Number((newerRating - match.own_rating_value).toFixed(2))
+        : null;
+    if (match.own_rating_value) newerRating = match.own_rating_value;
+    matches.push({ ...match, ratingChange });
+  }
+  return {
+    matches,
+    tags: data.tags,
+    hasMore: data.history.length > limit,
+    nextOffset: pagination.offset + matches.length,
+    now: Date.now(),
+  };
+}
+
+export function groupActivityMatches(matches: PlayerActivityMatch[]) {
+  const groups: {
+    matches: PlayerActivityMatch[];
+    wins: number;
+    losses: number;
+    ratingChange: number | null;
+  }[] = [];
+  for (const match of matches) {
+    let group = groups.at(-1);
+    if (
+      !group ||
+      group.matches[0].opponent_id !== match.opponent_id ||
+      group.matches[0].opponent_character_short !==
+        match.opponent_character_short
+    ) {
+      group = { matches: [], wins: 0, losses: 0, ratingChange: null };
+      groups.push(group);
+    }
+    group.matches.push(match);
+    if (match.result_win) group.wins++;
+    else group.losses++;
+    if (match.ratingChange !== null) {
+      group.ratingChange = Number(
+        ((group.ratingChange ?? 0) + match.ratingChange).toFixed(2),
+      );
+    }
+  }
+  return groups;
+}
+
+export function summarizeMatches(matches: PlayerSet[]) {
+  const opponents = new Map<
+    string,
+    { character: string; short: string; wins: number; games: number }
+  >();
+  for (const match of matches) {
+    const short = match.opponent_character_short;
+    const row = opponents.get(short) ?? {
+      character: match.opponent_character,
+      short,
+      wins: 0,
+      games: 0,
+    };
+    row.games++;
+    if (match.result_win) row.wins++;
+    opponents.set(short, row);
+  }
+  return [...opponents.values()].sort(
+    (a, b) =>
+      b.games - a.games ||
+      b.wins - a.wins ||
+      a.character.localeCompare(b.character),
+  );
 }
