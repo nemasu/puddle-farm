@@ -7,6 +7,7 @@
 @media (max-width: 800px) {
   .summary {
     position: static;
+    display: contents;
   }
 }
 .summary .summaryPanel {
@@ -113,4 +114,26 @@
   --svg-chart-axis-text: var(--muted);
   --svg-chart-tooltip-bg: var(--solid);
   --svg-chart-tooltip-text: #fff;
+}
+.loadMore {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: 700 0.75rem var(--body);
+  cursor: pointer;
+}
+.loadMore:hover {
+  border-color: var(--red);
+}
+.loadMore:disabled {
+  color: var(--muted);
+  cursor: progress;
+}
+.end {
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-align: center;
 }

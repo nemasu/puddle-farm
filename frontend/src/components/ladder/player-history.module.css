@@ -14,40 +14,8 @@
   font-size: 0.65rem;
   font-variant-numeric: lining-nums tabular-nums;
 }
-.pagination {
-  display: flex;
-  flex: none;
-  gap: 4px;
-}
-.pagination a,
-.pagination button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 36px;
-  padding: 4px 8px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink);
-  font: 700 0.75rem var(--body);
-  text-decoration: none;
-}
-.pagination a:hover {
-  background: var(--paper);
-}
-.pagination button:disabled {
-  color: var(--muted);
-  opacity: 0.45;
-}
-.viewport {
-  max-height: 600px;
-  overflow: auto;
-  margin-right: -14px;
-  padding-right: 14px;
-  scrollbar-gutter: stable;
-}
 .matches {
+  border-block: 1px solid var(--line);
   display: grid;
   grid-template-columns: minmax(0, 1fr) repeat(4, max-content);
   column-gap: 16px;
@@ -273,19 +241,6 @@
   white-space: nowrap;
 }
 @media (max-width: 600px) {
-  .pagination a,
-  .pagination button {
-    width: 36px;
-    padding: 4px;
-  }
-  .pagination .pageLabel {
-    display: none;
-  }
-  .viewport {
-    max-height: 520px;
-    margin-right: -8px;
-    padding-right: 8px;
-  }
   .matches {
     grid-template-columns: minmax(0, 1fr) repeat(3, max-content);
     column-gap: 10px;
@@ -337,4 +292,8 @@
   .game .change {
     font-size: 0.875rem;
   }
+}
+
+.footer {
+  margin-top: 16px;
 }

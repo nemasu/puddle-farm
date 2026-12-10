@@ -103,6 +103,22 @@ export function buildPlayerActivity(
   };
 }
 
+export function appendActivity(
+  current: PlayerActivity,
+  next: PlayerActivity,
+): PlayerActivity {
+  // New games can shift the page boundary between requests.
+  const key = (match: PlayerSet) =>
+    `${match.timestamp}-${match.opponent_id}-${match.opponent_character_short}`;
+  const seen = new Set(current.matches.map(key));
+  const added = next.matches.filter((match) => !seen.has(key(match)));
+  return {
+    ...next,
+    matches: current.matches.concat(added),
+    tags: { ...current.tags, ...next.tags },
+  };
+}
+
 export function groupActivityMatches(matches: PlayerActivityMatch[]) {
   const groups: {
     matches: PlayerActivityMatch[];
