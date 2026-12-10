@@ -133,6 +133,7 @@ export const ja: Messages = {
     searchAccent: "PLAYERS",
   },
   player: {
+    allCharacters: "すべて",
     badges: "バッジ",
     expandList: "一覧を展開",
     collapseList: "折りたたむ",

@@ -132,6 +132,7 @@ export const ko = {
     updating: "갱신 중...",
   },
   player: {
+    allCharacters: "전체",
     badges: "배지",
     expandList: "목록 펼치기",
     collapseList: "접기",
