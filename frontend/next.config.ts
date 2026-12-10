@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   basePath: "",
+  allowedDevOrigins: ["127.0.0.1"],
   output: "standalone",
   transpilePackages: ["@puddle-farm/svg-chart"],
   poweredByHeader: false,
