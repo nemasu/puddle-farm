@@ -1,0 +1,102 @@
+.row h2 {
+  margin: 0;
+  color: #aaa6b0;
+  font: 700 0.65rem / 1.5 var(--body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
+.badges,
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  color: #d6d3db;
+  font:
+    400 0.75rem / 1.6 system-ui,
+    sans-serif;
+}
+.names {
+  font-size: 0.8125rem;
+  line-height: 24px;
+}
+.row span {
+  overflow-wrap: anywhere;
+}
+.badges > span {
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  font-weight: 700;
+}
+.names > span + span::before {
+  content: "•";
+  padding-right: 6px;
+  color: #aaa6b0;
+}
+.toggle:not([data-visible]) {
+  visibility: hidden;
+}
+@media (scripting: enabled) {
+  .row [data-expanded="false"] {
+    height: 26px;
+    overflow: clip;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .row [data-expanded="false"] > span {
+    flex: none;
+  }
+  /* Keep hidden items measurable after the toggle when resizing. */
+  .row [data-expanded="false"] > span:not([data-visible]) {
+    visibility: hidden;
+    order: 1;
+  }
+}
+.toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: #eee;
+  font: inherit;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.names > span,
+.names .toggle {
+  box-sizing: border-box;
+  min-height: 26px;
+  padding-block: 1px;
+}
+.toggle:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+.toggle:focus-visible {
+  outline: 1px solid var(--cyan);
+  outline-offset: 3px;
+}
+.toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}

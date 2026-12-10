@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import { Suspense } from "react";
 import type {
   PlayerResponse,
@@ -24,29 +23,50 @@ import {
   PlayerProfileRefresh,
   PlayerSync,
 } from "../classic/PlayerControls";
-import { PlayerDateTime } from "../classic/PlayerFormatting";
 import Matchup from "../PlayerMatchup";
 import RatingChart from "../RatingChart";
+import { CharacterStats } from "./CharacterStats";
 import { LadderPlayerHistory, loadPlayerHistory } from "./PlayerHistory";
+import { ProfileList } from "./ProfileList";
 import styles from "./player.module.css";
 
-async function Aliases({
+const platformNames: Record<string, string> = { PS: "PlayStation", XB: "Xbox" };
+
+function ProfileMetadata({
   player,
+  aliases,
   language,
 }: {
   player: PlayerResponse;
+  aliases: string[];
   language: Language;
 }) {
-  const aliases =
-    (await optionalJson<string[]>(`/alias/${player.id}`))?.filter(
-      (name) => name !== player.name,
-    ) ?? [];
-  return aliases.length ? (
-    <p className={styles.aliases}>
-      {getMessages(language).player.aliases}: {aliases.join(" · ")}
-    </p>
-  ) : null;
+  const badges = [];
+  if (player.status && player.status !== "Public") {
+    badges.push({ id: "status", label: player.status });
+  }
+  for (const tag of player.tags ?? []) {
+    badges.push({
+      id: `badge-${tag.tag}`,
+      label: tag.tag,
+      style: JSON.parse(tag.style),
+    });
+  }
+  if (!badges.length && !aliases.length) return null;
+  return (
+    <div className={styles.profileFooter}>
+      <div className={styles.profileMeta}>
+        <ProfileList items={badges} variant="badges" language={language} />
+        <ProfileList
+          items={aliases.map((name) => ({ id: name, label: name }))}
+          variant="names"
+          language={language}
+        />
+      </div>
+    </div>
+  );
 }
+
 async function Comment({ id }: { id: bigint }) {
   const comment = await getPlayerComment(id);
   return comment ? <p className={styles.comment}>{comment}</p> : null;
@@ -118,102 +138,75 @@ export async function LadderPlayerContent({
   language: Language;
 }) {
   const messages = getMessages(language).player;
-  // Match history is core content; optional sections stream after this request completes.
-  const history =
+  const [history, aliases] = await Promise.all([
     selected && character
-      ? await loadPlayerHistory(player, character, pagination)
-      : null;
+      ? loadPlayerHistory(player, character, pagination)
+      : null,
+    optionalJson<string[]>(`/alias/${player.id}`),
+  ]);
   const selectedCharacter = selected ? getCharacter(selected.char_short) : null;
   const totalGames = player.ratings.reduce(
     (sum, rating) => sum + rating.match_count,
     0,
   );
-  const peak = player.ratings.reduce<PlayerResponsePlayer | null>(
-    (best, rating) =>
-      !best || rating.top_rating.value > best.top_rating.value ? rating : best,
-    null,
-  );
-  const bestWin = player.ratings.reduce<PlayerResponsePlayer | null>(
-    (best, rating) =>
-      !best || rating.top_defeated.value > best.top_defeated.value
-        ? rating
-        : best,
-    null,
-  );
   return (
     <>
-      <section className={styles.hero} aria-labelledby="player-title">
-        {selectedCharacter && (
-          <div
-            className={styles.art}
-            aria-hidden="true"
-            style={
-              {
-                "--focus-x": `${selectedCharacter.ranking.x / 16}%`,
-                "--focus-y": `${selectedCharacter.ranking.y / 16}%`,
-              } as CSSProperties
-            }
-          >
-            {/* biome-ignore lint/performance/noImgElement: decorative local character art, no optimizer request. */}
-            <img
-              src={characterImages[selectedCharacter.art].src}
-              width={1600}
-              height={1600}
-              alt=""
-            />
-          </div>
-        )}
-        <div className={styles.heroInner}>
-          <p className={styles.eyebrow}>
-            PLAYER /{" "}
-            {selected
-              ? characterLabel(
-                  selected.char_short,
-                  selected.character,
-                  language,
-                )
-              : messages.title}
-          </p>
-          <h1 id="player-title">{player.name}</h1>
-          <div className={styles.badges}>
-            <span className={styles.badge}>{player.platform}</span>
-            {player.status && player.status !== "Public" && (
-              <span className={styles.badge}>{player.status}</span>
-            )}
-            {player.tags?.map((tag) => (
-              <span
-                key={tag.tag}
-                className={styles.badge}
-                style={JSON.parse(tag.style)}
-              >
-                {tag.tag}
-              </span>
-            ))}
-          </div>
-          <div className={styles.aliasSlot}>
-            <Suspense fallback={null}>
-              <Aliases player={player} language={language} />
-            </Suspense>
-          </div>
-          {selected && (
-            <div className={styles.heroStats}>
-              <div>
-                <span>{messages.rating}</span>
-                <b>{Utils.displayRating(selected.rating)}</b>
-                {Utils.displayRankIcon(
-                  selected.rating,
-                  "64px",
-                  selected.is_legend,
-                )}
+      <header className={styles.profile}>
+        <section className={styles.hero} aria-labelledby="player-title">
+          {selectedCharacter && (
+            <div className={styles.art} aria-hidden="true">
+              {/* biome-ignore lint/performance/noImgElement: decorative art uses the original asset. */}
+              <img
+                src={characterImages[selectedCharacter.art].src}
+                width={1600}
+                height={1600}
+                style={{
+                  transform: `translate(${selectedCharacter.profile.x}%, ${selectedCharacter.profile.y}%) scale(${selectedCharacter.profile.scale})`,
+                }}
+                alt=""
+              />
+            </div>
+          )}
+          <div className={styles.heroInner}>
+            <div className={styles.identity}>
+              <div className={styles.avatar}>
+                <svg
+                  className={styles.avatarFallback}
+                  viewBox="0 0 64 64"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <circle cx="32" cy="22" r="10" />
+                  <path d="M13 57v-6a19 19 0 0 1 38 0v6" />
+                </svg>
+                <PlayerAvatar playerId={player.id} alt={messages.avatar} />
               </div>
+              <div className={styles.identityText}>
+                <h1 id="player-title">{player.name}</h1>
+                <div className={styles.profileComment}>
+                  <Suspense fallback={null}>
+                    <Comment id={player.id} />
+                  </Suspense>{" "}
+                  <span className={styles.profileRefresh}>
+                    <PlayerProfileRefresh
+                      key={player.id}
+                      playerId={player.id}
+                      language={language}
+                      compact
+                    />
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className={styles.accountStats}>
               <div>
-                <span>{messages.characterRank}</span>
+                <span>{messages.overall}</span>
                 <b>
-                  {selected.top_char ? (
-                    <Link
-                      href={`/top/${encodeURIComponent(selected.char_short)}`}
-                    >
-                      #{selected.top_char.toLocaleString(language)}
+                  {player.top_global ? (
+                    <Link href="/top_global">
+                      #{player.top_global.toLocaleString(language)}
                     </Link>
                   ) : (
                     "—"
@@ -221,66 +214,29 @@ export async function LadderPlayerContent({
                 </b>
               </div>
               <div>
-                <span>{messages.games}</span>
-                <b>{selected.match_count.toLocaleString(language)}</b>
+                <span>{messages.totalGames}</span>
+                <b>{totalGames.toLocaleString(language)}</b>
+              </div>
+              <div>
+                <span>{messages.platform}</span>
+                <b>{platformNames[player.platform] ?? player.platform}</b>
               </div>
             </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+        <ProfileMetadata
+          key={player.id}
+          player={player}
+          aliases={(aliases ?? []).filter((name) => name !== player.name)}
+          language={language}
+        />
+      </header>
       <div className={styles.content}>
-        <div className={styles.tiles}>
-          <div>
-            <span>{messages.overall}</span>
-            <b>
-              {player.top_global ? (
-                <Link href="/top_global">
-                  #{player.top_global.toLocaleString(language)}
-                </Link>
-              ) : (
-                "—"
-              )}
-            </b>
+        {selected && (
+          <div className={`${styles.panel} ${styles.characterHeader}`}>
+            <CharacterStats character={selected} language={language} />
           </div>
-          <div>
-            <span>{messages.totalGames}</span>
-            <b>{totalGames.toLocaleString(language)}</b>
-            <small>
-              {messages.characters}: {player.ratings.length}
-            </small>
-          </div>
-          <div>
-            <span>{messages.peak}</span>
-            <b>
-              {peak?.top_rating.value
-                ? Utils.displayRating(peak.top_rating.value)
-                : "—"}
-            </b>
-            {peak && peak.top_rating.value !== 0 && (
-              <small>
-                {characterLabel(peak.char_short, peak.character, language)} ·{" "}
-                <PlayerDateTime value={peak.top_rating.timestamp} />
-              </small>
-            )}
-          </div>
-          <div>
-            <span>{messages.bestWin}</span>
-            <b>
-              {bestWin?.top_defeated.value
-                ? Utils.displayRating(bestWin.top_defeated.value)
-                : "—"}
-            </b>
-            {bestWin && bestWin.top_defeated.value !== 0 && (
-              <small>
-                <Link
-                  href={`/player/${bestWin.top_defeated.id}/${encodeURIComponent(bestWin.top_defeated.char_short)}`}
-                >
-                  {bestWin.top_defeated.name}
-                </Link>
-              </small>
-            )}
-          </div>
-        </div>
+        )}
         <h2 className={styles.label}>{messages.characters}</h2>
         <nav className={styles.characters} aria-label={messages.characters}>
           {[...player.ratings]
@@ -311,136 +267,86 @@ export async function LadderPlayerContent({
               </Link>
             ))}
         </nav>
-        <div className={styles.columns}>
-          <div className={styles.main}>
-            {selected && character ? (
-              <>
-                <div className={styles.selected}>
-                  <h2>
-                    {characterLabel(character, selected.character, language)} ·{" "}
-                    {Utils.displayRating(selected.rating)}
-                  </h2>
-                  <PlayerSync playerId={player.id} language={language} />
-                </div>
-                <div className={styles.records}>
-                  {selected.top_rating.value !== 0 && (
-                    <p>
-                      {messages.peak}:{" "}
-                      <strong>
-                        {Utils.displayRating(selected.top_rating.value)}
-                      </strong>{" "}
-                      · <PlayerDateTime value={selected.top_rating.timestamp} />
-                    </p>
-                  )}
-                  {selected.top_defeated.value !== 0 && (
-                    <p>
-                      {messages.bestWin}:{" "}
-                      <Link
-                        href={`/player/${selected.top_defeated.id}/${encodeURIComponent(selected.top_defeated.char_short)}`}
-                      >
-                        {selected.top_defeated.name} (
-                        {characterLabel(
-                          selected.top_defeated.char_short,
-                          selected.top_defeated.char_short,
-                          language,
-                        )}
-                        )
-                      </Link>{" "}
-                      · {Utils.displayRating(selected.top_defeated.value)} ·{" "}
-                      <PlayerDateTime value={selected.top_defeated.timestamp} />
-                    </p>
-                  )}
-                </div>
-                <PlayerAutoRefresh
-                  key={`${player.id}-${character}`}
-                  language={language}
-                />
-                <section
-                  className={`${styles.panel} ${styles.ratingChart}`}
-                  aria-labelledby="player-chart-title"
-                >
-                  <h2 id="player-chart-title">{messages.chart}</h2>
-                  <Suspense
-                    key={`${player.id}-${character}-chart`}
-                    fallback={<p>{messages.loadingChart}</p>}
-                  >
-                    <Chart
-                      player={player}
-                      selected={selected}
-                      language={language}
-                    />
-                  </Suspense>
-                  <noscript>
-                    <p>{messages.chartNoscript}</p>
-                  </noscript>
-                </section>
-                <section
-                  className={styles.panel}
-                  aria-labelledby="player-matchups-title"
-                >
-                  <Suspense
-                    key={`${player.id}-${character}-matchups`}
-                    fallback={
-                      <>
-                        <div className={styles.winRateHeading}>
-                          <h2 id="player-matchups-title">
-                            {messages.matchups}
-                          </h2>
-                        </div>
-                        <div className={styles.matchupToolbar}>
-                          <span className={styles.winRatePeriod}>
-                            {messages.threeMonths}
-                          </span>
-                        </div>
-                        <div className={styles.matchupBody}>
-                          <p role="status">{messages.loadingMatchups}</p>
-                        </div>
-                        <noscript>
-                          <Link href="/matchup">
-                            {messages.matchupsNoscript}
-                          </Link>
-                        </noscript>
-                      </>
-                    }
-                  >
-                    <Matchups
-                      player={player}
-                      selected={selected}
-                      language={language}
-                    />
-                  </Suspense>
-                </section>
-                <LadderPlayerHistory
-                  player={player}
-                  character={character}
-                  pagination={pagination}
-                  data={history}
-                  language={language}
-                />
-              </>
-            ) : (
-              <p>
-                {player.ratings.length
-                  ? messages.noCharacter
-                  : messages.noRatings}
-              </p>
-            )}
-          </div>
-          <aside className={styles.profile} aria-label={messages.profile}>
-            <div className={styles.profileFrame}>
-              <div className={styles.commentSlot}>
-                <Suspense fallback={null}>
-                  <Comment id={player.id} />
-                </Suspense>
+        <div className={styles.main}>
+          {selected && character ? (
+            <>
+              <div className={styles.selected}>
+                <h2>
+                  {characterLabel(character, selected.character, language)} ·{" "}
+                  {Utils.displayRating(selected.rating)}
+                </h2>
+                <PlayerSync playerId={player.id} language={language} />
               </div>
-              <PlayerAvatar playerId={player.id} alt={messages.avatar} />
-              <PlayerProfileRefresh
-                key={player.id}
-                playerId={player.id}
+              <PlayerAutoRefresh
+                key={`${player.id}-${character}`}
                 language={language}
               />
-            </div>
-          </aside>
+              <section
+                className={`${styles.panel} ${styles.ratingChart}`}
+                aria-labelledby="player-chart-title"
+              >
+                <h2 id="player-chart-title">{messages.chart}</h2>
+                <Suspense
+                  key={`${player.id}-${character}-chart`}
+                  fallback={<p>{messages.loadingChart}</p>}
+                >
+                  <Chart
+                    player={player}
+                    selected={selected}
+                    language={language}
+                  />
+                </Suspense>
+                <noscript>
+                  <p>{messages.chartNoscript}</p>
+                </noscript>
+              </section>
+              <section
+                className={styles.panel}
+                aria-labelledby="player-matchups-title"
+              >
+                <Suspense
+                  key={`${player.id}-${character}-matchups`}
+                  fallback={
+                    <>
+                      <div className={styles.winRateHeading}>
+                        <h2 id="player-matchups-title">{messages.matchups}</h2>
+                      </div>
+                      <div className={styles.matchupToolbar}>
+                        <span className={styles.winRatePeriod}>
+                          {messages.threeMonths}
+                        </span>
+                      </div>
+                      <div className={styles.matchupBody}>
+                        <p role="status">{messages.loadingMatchups}</p>
+                      </div>
+                      <noscript>
+                        <Link href="/matchup">{messages.matchupsNoscript}</Link>
+                      </noscript>
+                    </>
+                  }
+                >
+                  <Matchups
+                    player={player}
+                    selected={selected}
+                    language={language}
+                  />
+                </Suspense>
+              </section>
+              <LadderPlayerHistory
+                player={player}
+                character={character}
+                pagination={pagination}
+                data={history}
+                language={language}
+              />
+            </>
+          ) : (
+            <p>
+              {player.ratings.length
+                ? messages.noCharacter
+                : messages.noRatings}
+            </p>
+          )}
         </div>
       </div>
     </>
