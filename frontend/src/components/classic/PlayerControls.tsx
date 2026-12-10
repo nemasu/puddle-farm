@@ -2,6 +2,7 @@
 
 import RefreshIcon from "@mui/icons-material/Refresh";
 import {
+  Alert,
   Button,
   Dialog,
   DialogActions,
@@ -9,6 +10,7 @@ import {
   DialogContentText,
   DialogTitle,
   IconButton,
+  Snackbar,
   Tooltip,
   Typography,
 } from "@mui/material";
@@ -91,9 +93,11 @@ export function PlayerAutoRefresh({
 export function PlayerProfileRefresh({
   playerId,
   language = "en",
+  compact = false,
 }: {
   playerId: bigint;
   language?: Language;
+  compact?: boolean;
 }) {
   const messages = getMessages(language).player;
   const router = useRouter();
@@ -126,6 +130,38 @@ export function PlayerProfileRefresh({
     } finally {
       setRefreshing(false);
     }
+  }
+
+  if (compact) {
+    const dismiss = () => setError(null);
+    return (
+      <>
+        <Tooltip title={messages.refreshProfile}>
+          <span>
+            <IconButton
+              size="small"
+              aria-label={messages.refreshProfile}
+              onClick={refresh}
+              disabled={refreshing || pending}
+              sx={{
+                color: "inherit",
+                opacity: 0.55,
+                "&:hover": { opacity: 1 },
+              }}
+            >
+              <RefreshIcon sx={{ fontSize: 16 }} />
+            </IconButton>
+          </span>
+        </Tooltip>
+        {error && (
+          <Snackbar open autoHideDuration={6000} onClose={dismiss}>
+            <Alert severity="error" onClose={dismiss}>
+              {error}
+            </Alert>
+          </Snackbar>
+        )}
+      </>
+    );
   }
 
   return (

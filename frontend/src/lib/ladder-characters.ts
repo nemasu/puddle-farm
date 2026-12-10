@@ -1,16 +1,15 @@
 import type { characterImages } from "./character-images";
 import type { Language } from "./site-preferences";
 
+type ArtworkPosition = { x: number; y: number; scale: number };
+
 type Character = {
   en: string;
   ko: string;
   ja: string;
   art: keyof typeof characterImages;
-  ranking: {
-    x: number;
-    y: number;
-    scale: number;
-  };
+  ranking: ArtworkPosition;
+  profile: ArtworkPosition;
 };
 
 // Korean display names: https://www.guiltygear.com/ggst/kr/character/
@@ -22,6 +21,7 @@ const characters: Record<string, Character> = {
     ja: "ソル",
     art: "sol",
     ranking: { x: 818, y: 249, scale: 1 },
+    profile: { x: -3.4, y: -27.2, scale: 1.45 },
   },
   KY: {
     en: "Ky Kiske",
@@ -29,6 +29,7 @@ const characters: Record<string, Character> = {
     ja: "カイ",
     art: "ky",
     ranking: { x: 870, y: 228, scale: 1 },
+    profile: { x: -12.3, y: -27.7, scale: 1.5 },
   },
   MA: {
     en: "May",
@@ -36,6 +37,7 @@ const characters: Record<string, Character> = {
     ja: "メイ",
     art: "may",
     ranking: { x: 747, y: 462, scale: 1 },
+    profile: { x: -2.8, y: -42.4, scale: 1.4 },
   },
   AX: {
     en: "Axl Low",
@@ -43,6 +45,7 @@ const characters: Record<string, Character> = {
     ja: "アクセル",
     art: "axl",
     ranking: { x: 910, y: 245, scale: 1 },
+    profile: { x: -11.2, y: -29.9, scale: 1.45 },
   },
   CH: {
     en: "Chipp Zanuff",
@@ -50,6 +53,7 @@ const characters: Record<string, Character> = {
     ja: "チップ",
     art: "chipp",
     ranking: { x: 840, y: 225, scale: 1 },
+    profile: { x: 0.9, y: -28.9, scale: 1.7 },
   },
   PO: {
     en: "Potemkin",
@@ -57,6 +61,7 @@ const characters: Record<string, Character> = {
     ja: "ポチョムキン",
     art: "potemkin",
     ranking: { x: 932, y: 304, scale: 1 },
+    profile: { x: -17, y: -29.7, scale: 1.45 },
   },
   FA: {
     en: "Faust",
@@ -64,6 +69,7 @@ const characters: Record<string, Character> = {
     ja: "ファウスト",
     art: "faust",
     ranking: { x: 927, y: 262, scale: 1 },
+    profile: { x: -6.9, y: -23, scale: 1.2 },
   },
   MI: {
     en: "Millia Rage",
@@ -71,6 +77,7 @@ const characters: Record<string, Character> = {
     ja: "ミリア",
     art: "millia",
     ranking: { x: 793, y: 212, scale: 1 },
+    profile: { x: -2.8, y: -23.8, scale: 1.3 },
   },
   ZA: {
     en: "Zato-1",
@@ -78,6 +85,7 @@ const characters: Record<string, Character> = {
     ja: "ザトー",
     art: "zato1",
     ranking: { x: 772, y: 335, scale: 1 },
+    profile: { x: -3.7, y: -33.8, scale: 1.45 },
   },
   RA: {
     en: "Ramlethal Valentine",
@@ -85,6 +93,7 @@ const characters: Record<string, Character> = {
     ja: "ラムレザル",
     art: "ramlethal",
     ranking: { x: 771, y: 371, scale: 1 },
+    profile: { x: 0.2, y: -36.9, scale: 1.35 },
   },
   LE: {
     en: "Leo Whitefang",
@@ -92,6 +101,7 @@ const characters: Record<string, Character> = {
     ja: "レオ",
     art: "leo",
     ranking: { x: 882, y: 444, scale: 1 },
+    profile: { x: -5.5, y: -48.7, scale: 1.58 },
   },
   NA: {
     en: "Nagoriyuki",
@@ -99,6 +109,7 @@ const characters: Record<string, Character> = {
     ja: "名残雪",
     art: "nagoriyuki",
     ranking: { x: 871, y: 462, scale: 1 },
+    profile: { x: -6.3, y: -40.4, scale: 1.4 },
   },
   GI: {
     en: "Giovanna",
@@ -106,6 +117,7 @@ const characters: Record<string, Character> = {
     ja: "ジオヴァーナ",
     art: "giovanna",
     ranking: { x: 825, y: 400, scale: 1 },
+    profile: { x: -1.6, y: -33.6, scale: 1.35 },
   },
   AN: {
     en: "Anji Mito",
@@ -113,6 +125,7 @@ const characters: Record<string, Character> = {
     ja: "闇慈",
     art: "anji",
     ranking: { x: 770, y: 265, scale: 1 },
+    profile: { x: 0.6, y: -22.5, scale: 1.35 },
   },
   IN: {
     en: "I-No",
@@ -120,6 +133,7 @@ const characters: Record<string, Character> = {
     ja: "イノ",
     art: "ino",
     ranking: { x: 764, y: 340, scale: 1 },
+    profile: { x: 0.8, y: -35.5, scale: 1.65 },
   },
   GO: {
     en: "Goldlewis Dickinson",
@@ -127,6 +141,7 @@ const characters: Record<string, Character> = {
     ja: "ゴールドルイス",
     art: "goldlewis",
     ranking: { x: 853, y: 170, scale: 1 },
+    profile: { x: -6.3, y: -17.7, scale: 1.25 },
   },
   JC: {
     en: "Jack-O",
@@ -134,6 +149,7 @@ const characters: Record<string, Character> = {
     ja: "ジャック・オー",
     art: "jacko",
     ranking: { x: 779, y: 352, scale: 1 },
+    profile: { x: -0.3, y: -32.8, scale: 1.48 },
   },
   HA: {
     en: "Happy Chaos",
@@ -141,6 +157,7 @@ const characters: Record<string, Character> = {
     ja: "ハッピーケイオス",
     art: "happychaos",
     ranking: { x: 715, y: 372, scale: 1 },
+    profile: { x: 1.9, y: -31.3, scale: 1.35 },
   },
   BA: {
     en: "Baiken",
@@ -148,6 +165,7 @@ const characters: Record<string, Character> = {
     ja: "梅喧",
     art: "baiken",
     ranking: { x: 818, y: 525, scale: 1 },
+    profile: { x: 0, y: -41.8, scale: 1.25 },
   },
   TE: {
     en: "Testament",
@@ -155,6 +173,7 @@ const characters: Record<string, Character> = {
     ja: "テスタメント",
     art: "testament",
     ranking: { x: 990, y: 290, scale: 1 },
+    profile: { x: -17.9, y: -25.5, scale: 1.15 },
   },
   BI: {
     en: "Bridget",
@@ -162,6 +181,7 @@ const characters: Record<string, Character> = {
     ja: "ブリジット",
     art: "bridget",
     ranking: { x: 823, y: 318, scale: 1 },
+    profile: { x: -8.2, y: -24.8, scale: 1.1 },
   },
   SI: {
     en: "Sin Kiske",
@@ -169,6 +189,7 @@ const characters: Record<string, Character> = {
     ja: "シン",
     art: "sin",
     ranking: { x: 848, y: 304, scale: 1 },
+    profile: { x: -7.2, y: -26.6, scale: 1.15 },
   },
   BE: {
     en: "Bedman?",
@@ -176,6 +197,7 @@ const characters: Record<string, Character> = {
     ja: "ベッドマン？",
     art: "bedman",
     ranking: { x: 462, y: 729, scale: 1 },
+    profile: { x: 3.8, y: -59.2, scale: 1.3 },
   },
   AS: {
     en: "Asuka R#",
@@ -183,6 +205,7 @@ const characters: Record<string, Character> = {
     ja: "飛鳥＝R♯",
     art: "asuka",
     ranking: { x: 889, y: 355, scale: 1 },
+    profile: { x: -11.8, y: -35.7, scale: 1.3 },
   },
   JN: {
     en: "Johnny",
@@ -190,6 +213,7 @@ const characters: Record<string, Character> = {
     ja: "ジョニー",
     art: "johnny",
     ranking: { x: 749, y: 291, scale: 1 },
+    profile: { x: -7.6, y: -31.5, scale: 1.4 },
   },
   EL: {
     en: "Elphelt Valentine",
@@ -197,6 +221,7 @@ const characters: Record<string, Character> = {
     ja: "エルフェルト",
     art: "elphelt",
     ranking: { x: 733, y: 255, scale: 1 },
+    profile: { x: -0.9, y: -21.7, scale: 1.22 },
   },
   AB: {
     en: "A.B.A",
@@ -204,6 +229,7 @@ const characters: Record<string, Character> = {
     ja: "アバ",
     art: "aba",
     ranking: { x: 795, y: 485, scale: 1.4 },
+    profile: { x: -1.7, y: -35.8, scale: 1.1 },
   },
   SL: {
     en: "Slayer",
@@ -211,6 +237,7 @@ const characters: Record<string, Character> = {
     ja: "スレイヤー",
     art: "slayer",
     ranking: { x: 740, y: 310, scale: 1 },
+    profile: { x: 0.5, y: -27.8, scale: 1.2 },
   },
   DI: {
     en: "Queen Dizzy",
@@ -218,6 +245,7 @@ const characters: Record<string, Character> = {
     ja: "ディズィー",
     art: "dizzy",
     ranking: { x: 860, y: 510, scale: 1 },
+    profile: { x: -8.5, y: -42.3, scale: 1.2 },
   },
   VE: {
     en: "Venom",
@@ -225,6 +253,7 @@ const characters: Record<string, Character> = {
     ja: "ヴェノム",
     art: "venom",
     ranking: { x: 615, y: 495, scale: 1 },
+    profile: { x: -1.8, y: -50.2, scale: 1.5 },
   },
   UN: {
     en: "Unika",
@@ -232,6 +261,7 @@ const characters: Record<string, Character> = {
     ja: "ユニカ",
     art: "unika",
     ranking: { x: 556, y: 255, scale: 1 },
+    profile: { x: 14.3, y: -23.2, scale: 1.2 },
   },
   LU: {
     en: "Lucy",
@@ -239,6 +269,7 @@ const characters: Record<string, Character> = {
     ja: "ルーシー",
     art: "lucy",
     ranking: { x: 455, y: 675, scale: 1 },
+    profile: { x: 6.6, y: -42.8, scale: 1.12 },
   },
   JA: {
     en: "Jam Kuradoberi",
@@ -246,6 +277,7 @@ const characters: Record<string, Character> = {
     ja: "紗夢",
     art: "jam",
     ranking: { x: 693, y: 515, scale: 1 },
+    profile: { x: 1.7, y: -38, scale: 1.1 },
   },
   RK: {
     en: "Robo-Ky",
@@ -253,6 +285,7 @@ const characters: Record<string, Character> = {
     ja: "ロボカイ",
     art: "roboky",
     ranking: { x: 782, y: 533, scale: 1 },
+    profile: { x: 0.9, y: -44.4, scale: 1.2 },
   },
   RG: {
     en: "Ragna the Bloodedge",
@@ -260,6 +293,7 @@ const characters: Record<string, Character> = {
     ja: "ラグナ",
     art: "ragna",
     ranking: { x: 800, y: 460, scale: 1 },
+    profile: { x: 0, y: -28.75, scale: 1 },
   },
 };
 
