@@ -141,6 +141,7 @@ export const ko = {
     currentRating: "현재",
     peakRating: "최고",
     bestWinTitle: "최고 격파 상대",
+    backToPlayer: "플레이어로 돌아가기",
     overview: "개요",
     view: "보기",
     weeks: "주",

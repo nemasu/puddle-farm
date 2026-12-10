@@ -7,6 +7,7 @@ import { AppLink as Link } from "../AppLink";
 import { PlayerDateTime } from "../classic/PlayerFormatting";
 import { CharacterPortrait } from "./CharacterPortrait";
 import styles from "./character-stats.module.css";
+import { LinkArrow } from "./LinkArrow";
 
 function Rating({ value, legend }: { value: number; legend?: boolean }) {
   return (
@@ -49,19 +50,7 @@ export function CharacterStats({
               <span>
                 #{character.top_char.toLocaleString(language)} {name}
               </span>
-              <svg
-                aria-hidden="true"
-                width="14"
-                height="14"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M3 13 13 3M4.5 3H13v8.5" />
-              </svg>
+              <LinkArrow />
             </Link>
           )}
         </header>

@@ -1,34 +1,17 @@
-.main {
-  min-width: 0;
-}
-.selected {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.selected h2 {
-  font: 400 1.4rem var(--display);
-  margin: 5px 0;
-}
 .panel {
-  background: var(--surface);
-  border: 3px solid var(--frame);
-  box-shadow: 6px 6px var(--panel-shadow, var(--cyan-shadow));
-  margin-bottom: 28px;
-  padding: 18px;
   min-width: 0;
+  padding: 20px;
+  border: 3px solid var(--frame);
+  background: var(--surface);
+  box-shadow: 6px 6px var(--panel-shadow, var(--cyan-shadow));
 }
 .panel h2 {
-  font: 400 1.4rem var(--display);
-  margin: 0 0 20px;
+  margin: 0 0 16px;
+  font: 400 1.2rem / 1.4 var(--display);
 }
 @media (max-width: 600px) {
   .panel {
-    padding: 12px;
-  }
-  .panel h2 {
-    font-size: 1.2rem;
+    padding: 14px;
   }
 }
 .winRateHeading {
@@ -432,14 +415,69 @@
   text-decoration: underline;
 }
 .content {
+  scroll-margin-top: 20px;
   max-width: 1280px;
   padding: 16px var(--gutter) 64px;
   margin: auto;
 }
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.8fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 32px;
+  padding-top: 8px;
+}
+.characterColumn {
+  min-width: 0;
+}
+
 .characterHeader {
   --panel-shadow: var(--red-shadow);
   container-type: inline-size;
   margin-bottom: 20px;
+}
+@media (max-width: 800px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .characterColumn {
+    display: contents;
+  }
+  .characterHeader {
+    grid-row: 2;
+    margin-bottom: 0;
+  }
+}
+.refreshControls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.backLink {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+.backLink:hover {
+  color: var(--red-ink);
+}
+.autoRefresh:empty {
+  display: none;
+}
+.autoRefresh {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .autoRefresh [data-auto-update-label] {
+    display: none;
+  }
 }
 @media (max-width: 1000px) {
   .identity,

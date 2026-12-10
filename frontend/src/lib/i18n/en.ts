@@ -139,6 +139,7 @@ export const en = {
     currentRating: "Current",
     peakRating: "Peak",
     bestWinTitle: "Best win",
+    backToPlayer: "Back to player",
     overview: "Overview",
     view: "View",
     weeks: "weeks",

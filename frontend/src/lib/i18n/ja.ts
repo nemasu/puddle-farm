@@ -142,6 +142,7 @@ export const ja: Messages = {
     currentRating: "現在",
     peakRating: "最高",
     bestWinTitle: "最高レートの勝利",
+    backToPlayer: "プレイヤーに戻る",
     overview: "概要",
     view: "表示",
     weeks: "週間",

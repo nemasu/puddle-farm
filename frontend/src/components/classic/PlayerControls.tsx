@@ -72,8 +72,10 @@ export function PlayerSync({
 
 export function PlayerAutoRefresh({
   language = "en",
+  compact = false,
 }: {
   language?: Language;
+  compact?: boolean;
 } = {}) {
   const messages = getMessages(language).player;
   const router = useRouter();
@@ -83,9 +85,16 @@ export function PlayerAutoRefresh({
   }, [router]);
   const preferences = usePreferencesContext();
   const countdown = useAutoUpdate(refresh, preferences?.preferences.autoUpdate);
-  return countdown === null ? null : (
+  if (countdown === null) return null;
+  const label = `${messages.autoUpdate} ${countdown} ${messages.seconds}`;
+  return compact ? (
+    <span role="timer" title={label} aria-label={label}>
+      <span data-auto-update-label>{messages.autoUpdate} </span>
+      {Math.floor(countdown / 60)}:{String(countdown % 60).padStart(2, "0")}
+    </span>
+  ) : (
     <Typography variant="h6" gutterBottom>
-      {messages.autoUpdate} {countdown} {messages.seconds}
+      {label}
     </Typography>
   );
 }

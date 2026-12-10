@@ -1,29 +1,16 @@
-import type { PlayerResponse } from "../../interfaces/API";
 import { getMessages } from "../../lib/i18n";
 import { characterLabel } from "../../lib/ladder-characters";
 import type { Pagination } from "../../lib/pagination";
-import { getPlayerHistory } from "../../lib/server/player";
+import { groupActivityMatches, type PlayerActivity } from "../../lib/player";
 import type { Language } from "../../lib/site-preferences";
 import { Utils } from "../../utils/Utils";
 import { AppLink as Link } from "../AppLink";
+import { PlayerAutoRefresh, PlayerSync } from "../classic/PlayerControls";
 import { PlayerRatingChange } from "../classic/PlayerFormatting";
 import { CharacterPortrait } from "./CharacterPortrait";
 import { HistoryTime } from "./HistoryTime";
 import playerStyles from "./player.module.css";
 import styles from "./player-history.module.css";
-
-export async function loadPlayerHistory(
-  player: PlayerResponse,
-  character: string,
-  pagination: Pagination,
-) {
-  try {
-    return await getPlayerHistory(player, character, pagination);
-  } catch (error) {
-    console.error("Could not load player history:", error);
-    return null;
-  }
-}
 
 function PageArrow({ previous = false }: { previous?: boolean }) {
   return (
@@ -76,23 +63,21 @@ function MatchOutcome({ win, language }: { win: boolean; language: Language }) {
 }
 
 export function LadderPlayerHistory({
-  player,
-  character,
-  pagination,
   data,
   language,
+  id,
+  character,
+  pagination,
 }: {
-  player: PlayerResponse;
+  data: PlayerActivity | null;
+  language: Language;
+  id: bigint;
   character: string;
   pagination: Pagination;
-  data: Awaited<ReturnType<typeof loadPlayerHistory>>;
-  language: Language;
 }) {
   const { player: messages, ladder: navigationMessages } =
     getMessages(language);
-  const matchCount =
-    data?.groups.reduce((count, group) => count + group.matches.length, 0) ?? 0;
-  const now = Date.now();
+  const matches = data?.matches ?? [];
   const previous = (
     <>
       <PageArrow previous />
@@ -106,7 +91,7 @@ export function LadderPlayerHistory({
     </>
   );
   const pagePath = (offset: number) =>
-    `/player/${player.id}/${encodeURIComponent(character)}/${pagination.count}/${offset}`;
+    `/player/${id}/${encodeURIComponent(character)}/${pagination.count}/${offset}`;
   return (
     <section
       className={playerStyles.panel}
@@ -114,20 +99,16 @@ export function LadderPlayerHistory({
       data-player-history
     >
       <div className={styles.heading}>
-        <div>
-          <h2 className={styles.title} id="player-history-title">
-            {messages.history}
-          </h2>
-          {data && (
-            <p className={styles.range}>
-              {matchCount
-                ? `${(pagination.offset + 1).toLocaleString(language)}–${(pagination.offset + matchCount).toLocaleString(language)}`
-                : "0"}{" "}
-              · {messages.games}
-            </p>
-          )}
+        <h2 className={styles.title} id="player-history-title">
+          {messages.history}
+        </h2>
+        <div className={playerStyles.refreshControls}>
+          <div className={playerStyles.autoRefresh}>
+            <PlayerAutoRefresh language={language} compact />
+          </div>
+          <PlayerSync playerId={id} language={language} />
         </div>
-        {(pagination.offset > 0 || data?.showNext) && (
+        {(pagination.offset > 0 || data?.hasMore) && (
           <nav className={styles.pagination} aria-label={messages.history}>
             {pagination.offset > 0 ? (
               <Link
@@ -150,10 +131,9 @@ export function LadderPlayerHistory({
                 {previous}
               </button>
             )}
-            {data?.showNext &&
-            Number.isSafeInteger(pagination.offset + pagination.count) ? (
+            {data?.hasMore && Number.isSafeInteger(data.nextOffset) ? (
               <Link
-                href={pagePath(pagination.offset + pagination.count)}
+                href={pagePath(data.nextOffset)}
                 aria-label={navigationMessages.next}
                 title={navigationMessages.next}
                 scroll={false}
@@ -173,19 +153,24 @@ export function LadderPlayerHistory({
           </nav>
         )}
       </div>
+      {data && (
+        <p className={styles.range}>
+          {matches.length
+            ? `${(pagination.offset + 1).toLocaleString(language)}–${(pagination.offset + matches.length).toLocaleString(language)}`
+            : "0"}{" "}
+          · {messages.games}
+        </p>
+      )}
       {!data ? (
         <p role="alert">{messages.historyError}</p>
-      ) : !matchCount ? (
+      ) : !matches.length ? (
         <p>{messages.emptyHistory}</p>
       ) : (
-        <div
-          className={styles.viewport}
-          key={`${player.id}-${character}-${pagination.count}-${pagination.offset}`}
-        >
+        <div className={styles.viewport}>
           <ol className={styles.matches}>
-            {data.groups.map((group) => {
+            {groupActivityMatches(matches).map((group) => {
               const match = group.matches[0];
-              const firstMatch = group.matches[group.matches.length - 1];
+              const oldestMatch = group.matches[group.matches.length - 1];
               const name =
                 language === "en"
                   ? match.opponent_character || match.opponent_character_short
@@ -194,11 +179,6 @@ export function LadderPlayerHistory({
                       match.opponent_character,
                       language,
                     );
-              const change = group.matches.some(
-                (game) => game.ratingChange !== undefined,
-              )
-                ? Number(group.ratingChange.toFixed(2))
-                : null;
               return (
                 <li key={`${match.timestamp}-${match.opponent_id}`}>
                   <details className={styles.match}>
@@ -242,18 +222,18 @@ export function LadderPlayerHistory({
                             <HistoryTime
                               value={match.timestamp}
                               language={language}
-                              now={now}
+                              now={data.now}
                             />
                           </span>
                         </span>
                       </span>
                       <span className={styles.rating}>
                         {Utils.displayRankIcon(
-                          firstMatch.opponent_rating_value,
+                          oldestMatch.opponent_rating_value,
                           "32px",
-                          firstMatch.opponent_is_legend,
+                          oldestMatch.opponent_is_legend,
                         )}
-                        {Utils.displayRating(firstMatch.opponent_rating_value)}
+                        {Utils.displayRating(oldestMatch.opponent_rating_value)}
                       </span>
                       <span
                         className={styles.score}
@@ -264,7 +244,7 @@ export function LadderPlayerHistory({
                         <span className={styles.scoreDivider}>–</span>
                         <span>{group.losses}</span>
                       </span>
-                      <RatingChange change={change} />
+                      <RatingChange change={group.ratingChange} />
                       <svg
                         className={styles.chevron}
                         width="16"
@@ -321,17 +301,11 @@ export function LadderPlayerHistory({
                               <HistoryTime
                                 value={game.timestamp}
                                 language={language}
-                                now={now}
+                                now={data.now}
                                 ellipsis
                               />
                             </span>
-                            <RatingChange
-                              change={
-                                game.ratingChange === undefined
-                                  ? null
-                                  : Number(game.ratingChange)
-                              }
-                            />
+                            <RatingChange change={game.ratingChange} />
                           </li>
                         ))}
                       </ol>
