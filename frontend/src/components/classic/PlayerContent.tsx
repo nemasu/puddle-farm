@@ -161,7 +161,7 @@ async function ChartSection({
       latest_rating={selected.rating}
       total_games={selected.match_count}
       initialHistory={initialHistory}
-      language={language === "ja" ? "ja" : "en"}
+      language={language}
     />
   );
 }

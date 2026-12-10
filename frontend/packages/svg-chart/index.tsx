@@ -7,6 +7,7 @@ type Point = { x: number; y: number };
 type AxisTick = { value: number; label: string };
 type XAxis = (start: number, end: number, tickLimit: number) => AxisTick[];
 type ReferenceLine = { value: number; label: string; color: string };
+type VerticalLine = { x: number; label?: string };
 
 const LEFT = 54;
 const RIGHT = 18;
@@ -15,6 +16,8 @@ const BOTTOM = 28;
 const HOUR = 3600;
 const DAY = 24 * HOUR;
 const NO_REFERENCE_LINES: readonly ReferenceLine[] = [];
+const NO_VERTICAL_LINES: readonly VerticalLine[] = [];
+const MIN_LABEL_GAP = 44;
 
 export function linearAxis(low: number, high: number) {
   const target = (high - low || 1) / 5;
@@ -68,6 +71,7 @@ export function SvgLineChart({
   stepped = false,
   showPoints = false,
   referenceLines = NO_REFERENCE_LINES,
+  verticalLines = NO_VERTICAL_LINES,
   className,
 }: {
   points: readonly Point[];
@@ -78,6 +82,7 @@ export function SvgLineChart({
   stepped?: boolean;
   showPoints?: boolean;
   referenceLines?: readonly ReferenceLine[];
+  verticalLines?: readonly VerticalLine[];
   className?: string;
 }) {
   const hasPoints = points.length > 0;
@@ -131,6 +136,18 @@ export function SvgLineChart({
 
   const tickLimit = Math.min(8, Math.max(2, Math.floor(plotWidth / 90) + 1));
   const ticks = useMemo(() => xAxis?.(start, end, tickLimit) ?? [], [xAxis, start, end, tickLimit]);
+  const verticalLabels = useMemo(() => {
+    const labels: { key: number; x: number; label: string }[] = [];
+    let lastX = -Infinity;
+    verticalLines.forEach(({ x, label }) => {
+      if (!label) return;
+      const markerX = plot.x(x);
+      if (markerX - lastX < MIN_LABEL_GAP) return;
+      lastX = markerX;
+      labels.push({ key: x, x: markerX, label });
+    });
+    return labels;
+  }, [plot, verticalLines]);
   const point = active === undefined ? undefined : points[active];
   const pointX = point ? plot.x(point.x) : 0;
   const pointY = point ? plot.y(point.y) : 0;
@@ -176,7 +193,30 @@ export function SvgLineChart({
               </text>
             );
           })}
+          {verticalLabels.map(({ key, x, label }) => (
+            <text
+              key={key}
+              x={x}
+              y={height - 8}
+              textAnchor={x > width - 48 ? "end" : "middle"}
+            >
+              {label}
+            </text>
+          ))}
         </g>
+        {verticalLines.map(({ x }) => {
+          const markerX = plot.x(x);
+          return (
+            <line
+              key={x}
+              className={styles.marker}
+              x1={markerX}
+              x2={markerX}
+              y1={TOP}
+              y2={TOP + plotHeight}
+            />
+          );
+        })}
         {referenceLines.map(({ value, label, color }) => (
           <line
             key={`${value}:${label}`}

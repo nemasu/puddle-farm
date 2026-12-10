@@ -18,6 +18,11 @@
   stroke: var(--svg-chart-grid, #dedede);
 }
 
+.marker {
+  stroke: var(--svg-chart-grid, #dedede);
+  stroke-dasharray: 2 4;
+}
+
 .line {
   fill: none;
   stroke: var(--svg-chart-line, #ef5350);
