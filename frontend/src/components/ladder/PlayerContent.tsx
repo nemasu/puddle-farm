@@ -6,7 +6,7 @@ import type {
 } from "../../interfaces/API";
 import { API_ENDPOINT } from "../../lib/api-endpoint";
 import { getMessages } from "../../lib/i18n";
-import { characterLabel, getCharacterArt } from "../../lib/ladder-characters";
+import { characterLabel, getCharacter } from "../../lib/ladder-characters";
 import type { Pagination } from "../../lib/pagination";
 import {
   getPlayerChartData,
@@ -122,7 +122,7 @@ export async function LadderPlayerContent({
     selected && character
       ? await loadPlayerHistory(player, character, pagination)
       : null;
-  const art = selected ? getCharacterArt(selected.char_short) : null;
+  const selectedCharacter = selected ? getCharacter(selected.char_short) : null;
   const totalGames = player.ratings.reduce(
     (sum, rating) => sum + rating.match_count,
     0,
@@ -142,20 +142,20 @@ export async function LadderPlayerContent({
   return (
     <>
       <section className={styles.hero} aria-labelledby="player-title">
-        {art && (
+        {selectedCharacter && (
           <div
             className={styles.art}
             aria-hidden="true"
             style={
               {
-                "--focus-x": `${art.x / 16}%`,
-                "--focus-y": `${art.y / 16}%`,
+                "--focus-x": `${selectedCharacter.ranking.x / 16}%`,
+                "--focus-y": `${selectedCharacter.ranking.y / 16}%`,
               } as CSSProperties
             }
           >
             {/* biome-ignore lint/performance/noImgElement: decorative local character art, no optimizer request. */}
             <img
-              src={`/ladder/characters/${art.art}.webp`}
+              src={`/ladder/characters/${selectedCharacter.art}.webp`}
               width={1600}
               height={1600}
               alt=""
