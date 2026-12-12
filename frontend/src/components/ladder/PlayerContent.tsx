@@ -391,8 +391,8 @@ export async function LadderPlayerContent({
                             {messages.threeMonths}
                           </span>
                         </div>
-                        <div className={styles.winRateViewport}>
-                          <p>{messages.loadingMatchups}</p>
+                        <div className={styles.matchupBody}>
+                          <p role="status">{messages.loadingMatchups}</p>
                         </div>
                         <noscript>
                           <Link href="/matchup">

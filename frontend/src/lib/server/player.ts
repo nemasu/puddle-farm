@@ -45,21 +45,24 @@ export async function getPlayerComment(id: bigint): Promise<string | null> {
   }
 }
 
-export const getPlayerAvatar = cache(
-  async (id: bigint): Promise<string | null> => {
-    try {
-      const response = await fetchApi(`/avatar/${id}`);
-      if (!response.ok || response.headers.get("content-type") !== "image/png")
-        return null;
-      const image = Buffer.from(await response.arrayBuffer());
-      return image.length
-        ? `data:image/png;base64,${image.toString("base64")}`
-        : null;
-    } catch {
+export async function readPlayerAvatar(id: bigint) {
+  try {
+    const response = await fetchApi(`/avatar/${id}`);
+    if (!response.ok || response.headers.get("content-type") !== "image/png")
       return null;
-    }
-  },
-);
+    const image = await response.arrayBuffer();
+    return image.byteLength ? image : null;
+  } catch {
+    return null;
+  }
+}
+
+export const getPlayerAvatar = cache(async (id: bigint) => {
+  const image = await readPlayerAvatar(id);
+  return image
+    ? `data:image/png;base64,${Buffer.from(image).toString("base64")}`
+    : null;
+});
 
 export async function getPlayerChartData(
   id: bigint,

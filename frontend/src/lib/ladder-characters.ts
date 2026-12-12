@@ -153,6 +153,14 @@ const characters: Record<string, CharacterArt> = {
     y: 533,
     scale: 1,
   },
+  RG: {
+    en: "Ragna the Bloodedge",
+    ko: "라그나",
+    art: "ragna",
+    x: 800,
+    y: 460,
+    scale: 1,
+  },
 };
 
 export function getCharacterArt(short: string): CharacterArt | undefined {
@@ -195,6 +203,7 @@ const japaneseNames: Record<string, string> = {
   LU: "ルーシー",
   JA: "紗夢",
   RK: "ロボカイ",
+  RG: "ラグナ",
 };
 
 export function characterLabel(

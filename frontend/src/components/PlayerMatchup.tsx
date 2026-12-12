@@ -187,52 +187,36 @@ const Matchup = ({
   const sortedMatchups = useMemo(() => {
     if (!matchups?.matchups) return [];
 
-    if (order === null || orderBy === null) {
+    if (!order || !orderBy) {
       return [...matchups.matchups];
     }
 
-    return [...matchups.matchups].sort((a, b) => {
-      const aValue = (() => {
-        switch (orderBy) {
-          case "character":
-            return a.char_name;
-          case "winrate":
-            return (a.wins / a.total_games) * 100;
-          case "wins":
-            return a.wins;
-          case "losses":
-            return a.total_games - a.wins;
-          case "total":
-            return a.total_games;
-          default:
-            return 0;
-        }
-      })();
-
-      const bValue = (() => {
-        switch (orderBy) {
-          case "character":
-            return b.char_name;
-          case "winrate":
-            return (b.wins / b.total_games) * 100;
-          case "wins":
-            return b.wins;
-          case "losses":
-            return b.total_games - b.wins;
-          case "total":
-            return b.total_games;
-          default:
-            return 0;
-        }
-      })();
-
-      if (order === "asc") {
-        return aValue > bValue ? 1 : -1;
-      } else {
-        return bValue > aValue ? 1 : -1;
+    const direction = order === "asc" ? 1 : -1;
+    const characterName = (entry: Matchups["matchups"][number]) =>
+      characterLabel(entry.char_short, entry.char_name, language);
+    const numericValue = (entry: Matchups["matchups"][number]) => {
+      switch (orderBy) {
+        case "winrate":
+          return entry.total_games > 0 ? entry.wins / entry.total_games : 0;
+        case "wins":
+          return entry.wins;
+        case "losses":
+          return entry.total_games - entry.wins;
+        case "total":
+          return entry.total_games;
+        default:
+          return 0;
       }
+    };
+
+    return [...matchups.matchups].sort((a, b) => {
+      const difference =
+        orderBy === "character"
+          ? characterName(a).localeCompare(characterName(b), language)
+          : numericValue(a) - numericValue(b);
+      return difference * direction;
     });
-  }, [matchups, orderBy, order]);
+  }, [matchups, orderBy, order, language]);
 
   const tierListContent = useMemo(() => {
     if (!matchups?.matchups) return null;

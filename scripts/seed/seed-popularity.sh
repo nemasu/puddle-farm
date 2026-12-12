@@ -12,11 +12,11 @@ PSQL="docker exec -i pf-postgres psql -v ON_ERROR_STOP=1 -U user -d puddle_farm"
 ID_BASE=900000000000000
 # Must stay in the same order as CHAR_NAMES in src/main.rs - index c below maps
 # straight to CHAR_SHORT[c], so a reorder on either side silently mislabels data.
-CHAR_SHORT=(SO KY MA AX CH PO FA MI ZA RA LE NA GI AN IN GO JC HA BA TE BI SI BE AS JN EL AB SL DI VE UN LU JA RK)
+CHAR_SHORT=(SO KY MA AX CH PO FA MI ZA RA LE NA GI AN IN GO JC HA BA TE BI SI BE AS JN EL AB SL DI VE UN LU JA RK RG)
 
 per_player_counts() {
   $PSQL -tA -F'|' -c "
-    WITH chars AS (SELECT generate_series(0, 33) AS c),
+    WITH chars AS (SELECT generate_series(0, ${#CHAR_SHORT[@]} - 1) AS c),
     per_player AS (
       SELECT c, COUNT(id) AS cnt FROM (
         SELECT g.char_a AS c, g.id_a AS id FROM games g
@@ -34,7 +34,7 @@ per_player_counts() {
 
 per_character_counts() {
   $PSQL -tA -F'|' -c "
-    WITH chars AS (SELECT generate_series(0, 33) AS c),
+    WITH chars AS (SELECT generate_series(0, ${#CHAR_SHORT[@]} - 1) AS c),
     per_char AS (
       SELECT c, COUNT(c) AS cnt FROM (
         SELECT g.char_a AS c FROM games g

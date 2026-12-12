@@ -46,6 +46,8 @@ struct ReplayQuery {
     seq1: Vec<()>,
     char_1: i64,
     char_2: i64,
+    control_type_1: i64,
+    control_type_2: i64,
     winner: i64,
     int5: i64,
     int6: i64,
@@ -139,6 +141,8 @@ pub fn generate_replay_request(
                 seq1: vec![],
                 char_1: -1,
                 char_2: -1,
+                control_type_1: -1, // Any control type
+                control_type_2: -1,
                 winner: 0,
                 int5: 0,
                 int6: 7, // Ranked Matches Only (I think)

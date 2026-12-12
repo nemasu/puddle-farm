@@ -34,36 +34,31 @@ export function WinRateList({
       <div className={styles.winRateViewport}>
         <div className={styles.winRates}>
           {rows.map((row) => {
+            const name = characterLabel(
+              row.char_short,
+              row.char_name,
+              language,
+            );
             const rate = (row.wins / row.total_games) * 100;
             return (
               <div className={styles.winRateRow} key={row.char_short}>
                 <Link
                   className={styles.winRateCharacter}
                   href={`/top/${encodeURIComponent(row.char_short)}`}
-                  title={characterLabel(
-                    row.char_short,
-                    row.char_name,
-                    language,
-                  )}
+                  title={name}
                 >
                   <CharacterPortrait
                     short={row.char_short}
                     className={styles.winRatePortrait}
                   />
                   <span className={styles.winRateDetails}>
-                    <span className={styles.winRateName}>
-                      {characterLabel(row.char_short, row.char_name, language)}
-                    </span>
+                    <span className={styles.winRateName}>{name}</span>
                     <meter
                       className={styles.winRateTrack}
                       min={0}
                       max={100}
                       value={rate}
-                      aria-label={characterLabel(
-                        row.char_short,
-                        row.char_name,
-                        language,
-                      )}
+                      aria-label={name}
                       style={
                         {
                           "--win-color": rate < 50 ? "#e8282f" : "#25e7d4",

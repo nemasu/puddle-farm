@@ -20,6 +20,9 @@ export async function checkLadderPlayerSsr({read,state,baseURL}) {
     assert.ok(document.querySelector("[data-player-history] summary").textContent.includes("Opponent tag"),"opponent tags are visible without expanding history");
     assert.ok(document.querySelector(`a[href="/player/${id}/KY"]`));
     assert.ok(document.querySelector('a[href="/player/76561198000000001/KY"]'));
+    const matchBody=document.querySelector('[data-player-history] details > div');
+    assert.ok(matchBody.querySelector("[data-history-matches] > li"));
+    assert.ok(!matchBody.textContent.includes("Opponent <1>"));
     assert.ok(document.querySelector('nav a[aria-current="page"][href$="/SO"]'));
     assert.ok(!document.querySelector("main").textContent.includes("편차"));
     assert.ok(document.querySelector('img[src^="data:image/png;base64,"]'));
@@ -32,7 +35,11 @@ export async function checkLadderPlayerSsr({read,state,baseURL}) {
   }
   const cookie="ggst-language=ko; ggst-design=ladder";
   state.historyFailure=true;
-  try { assert.ok((await read(path,"Sol",cookie)).document.querySelector('[data-player-history] [role=alert]')); }
+  try {
+    assert.ok((await read(path,"Sol",cookie)).document.querySelector('[data-player-history] [role=alert]'));
+    const later = (await read(`/player/${id}/SO/2/2`,"Sol",cookie)).document;
+    assert.ok(later.querySelector('[data-player-history] nav a[href$="/2/0"]'), "history errors keep previous-page navigation");
+  }
   finally {state.historyFailure=false;}
   state.mode="empty";
   try { assert.ok((await read(path,"Sol",cookie)).document.querySelector('[data-player-history]').textContent.includes('경기 기록이 없습니다')); }
@@ -43,7 +50,7 @@ export async function checkLadderPlayerSsr({read,state,baseURL}) {
   await checkMatchupStreaming({baseURL,state},`${path}`,{cookie:"ggst-language=en; ggst-design=ladder",fallback:"Loading matchup statistics…",complete:"Global WR"});
 }
 async function choose(call,baseURL,language="ko",design="ladder") {
- for(const [name,value] of [["ggst-language",language],["ggst-design",design]]) await call("Network.setCookie",{name,value,url:`${baseURL}/`,path:""});
+ for(const [name,value] of [["ggst-language",language],["ggst-design",design]]) await call("Network.setCookie",{name,value,url:`${baseURL}/`,path:"/"});
 }
 async function click(call,evaluate,selector) {
  const point=await evaluate(`(()=>{const el=document.querySelector(${JSON.stringify(selector)}); el.scrollIntoView({block:'center'}); const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
@@ -94,10 +101,32 @@ export async function checkLadderPlayerBrowser({call,evaluate,waitFor,navigate,r
  await waitFor('document.querySelector("meter").value===80');
  await click(call,evaluate,'[data-matchup-sort=total]');
  await waitFor('document.querySelector("[data-matchup-sort=total]").getAttribute("aria-pressed")==="true"');
+ for (const width of [1440, 320]) {
+  await call("Emulation.setDeviceMetricsOverride", {width, height: 900, deviceScaleFactor: 1, mobile: width < 600});
+  await evaluate('document.querySelector("#player-matchups-title").scrollIntoView({block:"center"})');
+  await waitFor('document.querySelector("[data-matchup-view=bars] img")?.naturalWidth > 0');
+  assert.match(await evaluate('document.querySelector("[data-matchup-view=bars] img").getAttribute("src")'), /^\/ladder\/characters\//);
+  for (const view of ["bars", "table"]) {
+   await click(call,evaluate,`[data-matchup-view-control=${view}]`);
+   await waitFor(`!!document.querySelector("[data-matchup-view=${view}]:not([hidden])")`);
+   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, `matchup ${view} overflow at ${width}px`);
+   await evaluate('document.querySelector("#player-matchups-title").closest("section").scrollIntoView({block:"center"})');
+   await writeFile(`/tmp/puddle-public-player-matchups-${view}-${width}.png`,Buffer.from((await call("Page.captureScreenshot",{format:"png"})).data,"base64"));
+  }
+  await click(call,evaluate,'[data-matchup-view-control=bars]');
+ }
  const start=requests.length;
  await navigate(`${baseURL}${path}`);
  await waitFor('!!document.querySelector("main .player-rating-plot svg") && document.querySelector("#player-matchups-title").closest("section").textContent.includes("전체 승률")');
  assert.ok(!requests.slice(start).some(url=>/\/api\/(player|ratings|matchups|alias|comment|avatar)\//.test(url)),"no initial browser dataset refetch");
+ const beforePeriod = state.requests.length;
+ await evaluate('const period = document.querySelector("#player-matchups-title").closest("section").querySelector("select"); period.value = "4"; period.dispatchEvent(new Event("change", {bubbles:true}));');
+ await waitFor(`performance.getEntriesByType("resource").some(entry => entry.name.endsWith("/api/matchups/${id}/SO/4"))`);
+ await waitFor('!!document.querySelector("[data-matchup-view=bars]:not([hidden]) meter")');
+ assert.ok(state.requests.slice(beforePeriod).includes(`/api/matchups/${id}/SO/4`), "overview uses the shared period selector");
+ await click(call,evaluate,'[data-matchup-view-control=table]');
+ await waitFor('!!document.querySelector("[data-matchup-view=table]:not([hidden]) [data-character]")');
+ assert.equal(await evaluate('document.querySelector("#player-matchups-title").closest("section").querySelector("select").value'), "4");
  await click(call,evaluate,'[data-player-history] details summary > svg');
  assert.equal(await evaluate('document.querySelector("[data-player-history] details").open'),true);
  await click(call,evaluate,`[data-player-history] nav a[href$="/2/2"]`);
@@ -111,9 +140,8 @@ export async function checkLadderPlayerBrowser({call,evaluate,waitFor,navigate,r
  await evaluate('Array.from(document.querySelectorAll("main button")).find(b=>b.textContent.trim()==="뱅퀴셔 이전 기록 보기").click()');
  await waitFor('Array.from(document.querySelectorAll("main button")).some(b=>b.textContent.trim()==="뱅퀴셔 기록 보기") && !!document.querySelector("main .player-rating-plot svg")');
  assert.ok(state.requests.includes(`/api/ratings/${id}/SO/200?pre_vanquisher=true`));
- await waitFor('Array.from(document.querySelectorAll("main button")).some(b=>b.textContent.trim()==="티어 목록")');
- await evaluate('Array.from(document.querySelectorAll("main button")).find(b=>b.textContent.trim()==="티어 목록").click()');
- await waitFor('document.querySelector("main").textContent.includes("개인 승률 기준")');
+ await click(call,evaluate,'[data-matchup-view-control=tierlist]');
+ await waitFor('document.querySelector("[data-matchup-view=tierlist]:not([hidden])")?.textContent.includes("개인 승률 기준")');
  const oldSync=state.playerSyncs;
  await evaluate('document.querySelector(\'button[aria-label="게임에서 레이팅 동기화"]\').click()');
  await waitFor(`document.querySelector("main h1").parentElement.textContent.includes(${JSON.stringify(String(1800+(oldSync+1)*10))})`);
@@ -127,6 +155,8 @@ export async function checkLadderPlayerBrowser({call,evaluate,waitFor,navigate,r
  await choose(call,baseURL,"ko","classic");
  await navigate(`${baseURL}${path}`);
  assert.equal(await evaluate('document.querySelector("[data-site-design]").dataset.siteDesign'),"classic");
+ await waitFor('Array.from(document.querySelectorAll(".player-rating-plot svg text")).some(label => label.textContent === "11월 13일")');
+ assert.equal(await evaluate('Array.from(document.querySelectorAll(".player-rating-plot svg text")).filter(label => label.textContent === "11월 13일").length'), 1, "same-day games share one localized date label");
  await choose(call,baseURL,"en","classic");
 }
 export async function checkLadderPlayerWithoutScripts({call,evaluate,waitFor,navigate},{baseURL}) {

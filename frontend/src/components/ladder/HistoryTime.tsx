@@ -1,7 +1,11 @@
 "use client";
 
 import { Tooltip } from "@mui/material";
-import { formatDisplayTime, utcDate } from "../../lib/display-preferences";
+import {
+  formatDisplayTime,
+  utcDate,
+  validTimeZone,
+} from "../../lib/display-preferences";
 import { formatRelativeTime } from "../../lib/relative-time";
 import type { Language } from "../../lib/site-preferences";
 import { useDisplayPreferences } from "../DisplayPreferences";
@@ -20,9 +24,11 @@ export function HistoryTime({
 }) {
   const preferences = useDisplayPreferences();
   const date = utcDate(value);
-  const zone = preferences.useLocalTime ? preferences.timeZone : "UTC";
+  const timeZone = preferences.useLocalTime
+    ? (validTimeZone(preferences.timeZone) ?? "UTC")
+    : "UTC";
   const exact = date
-    ? `${formatDisplayTime(value, preferences)} ${zone}`
+    ? `${formatDisplayTime(value, { ...preferences, useLocalTime: true, timeZone })} ${timeZone}`
     : value;
 
   return (

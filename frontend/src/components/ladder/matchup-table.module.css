@@ -191,7 +191,11 @@
   }
   .root .mobileSort {
     display: grid;
-    grid-template-columns: repeat(5, auto);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     margin: 0 0 12px;
+  }
+  .root .mobileSort button {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }

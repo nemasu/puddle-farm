@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 const game = "GGST";
 const gameName = "Guilty Gear Strive";
+const logoImage = "/logo192.png?v=64f8a1e";
 const copy = {
   en: {
     rankings: "Rankings",
@@ -68,7 +69,7 @@ export function pageMetadata(input: Metadata, language = "en"): Metadata {
   );
   const title = `${label} · ${game} · Puddle Farm`;
   const description = input.description ?? words.site;
-  const images = input.openGraph?.images ?? ["/logo192.png"];
+  const images = input.openGraph?.images ?? [logoImage];
   return {
     ...input,
     metadataBase: new URL(process.env.GGST_SITE_URL ?? "https://puddle.farm"),
@@ -136,7 +137,7 @@ export function playerMetadata(player: PlayerMetadata): Metadata {
   const title = `${parts.join(" · ")} · ${game} · Puddle Farm`;
   const images = [
     {
-      url: player.image ?? "/logo192.png",
+      url: player.image ?? logoImage,
       alt: player.name ?? words.player,
     },
   ];

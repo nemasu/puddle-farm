@@ -60,7 +60,9 @@ pub struct Replay {
     _int2: i64,
     pub floor: i64,
     pub player1_character: i64,
+    _player1_control_type: i64,
     pub player2_character: i64,
+    _player2_control_type: i64,
     pub player1: Player,
     pub player2: Player,
     pub winner: i64,
@@ -69,6 +71,32 @@ pub struct Replay {
     _views: u64,
     _int8: i64,
     _likes: u64,
+}
+
+#[cfg(test)]
+mod replay_tests {
+    use super::Replay;
+    use serde_json::json;
+
+    #[test]
+    fn replay_control_types_follow_each_character_id() {
+        let row = json!([
+            100, 40, 0, 34, 1, 13, 0,
+            ["101", "Player one", "", "", 1, 0, 0, 0],
+            ["102", "Player two", "", "", 3, 5, 4811, 0],
+            2, "2026-12-11 18:00:00", 7, 0, 0, 0
+        ]);
+        let bytes = rmp_serde::to_vec(&row).unwrap();
+        let replay: Replay = rmp_serde::from_slice(&bytes).unwrap();
+
+        assert_eq!(replay.player1_character, 34);
+        assert_eq!(replay._player1_control_type, 1);
+        assert_eq!(replay.player1.id, "101");
+        assert_eq!(replay.player2_character, 13);
+        assert_eq!(replay._player2_control_type, 0);
+        assert_eq!(replay.player2.id, "102");
+        assert_eq!(replay.winner, 2);
+    }
 }
 
 #[derive(Deserialize, Debug, Clone)]

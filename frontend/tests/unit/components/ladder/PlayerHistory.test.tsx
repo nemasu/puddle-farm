@@ -78,7 +78,9 @@ test("summarizes consecutive opponents and keeps each match's ratings and result
   expect(within(games[0]).getByRole("button").textContent).toContain("ago");
   expect(games[0].textContent).toContain("Win");
   expect(games[1].textContent).toContain("Loss");
+  expect(within(games[0]).getByText("120 RP")).toBeDefined();
   expect(within(games[0]).getByText("104 RP")).toBeDefined();
+  expect(within(games[1]).getByText("110 RP")).toBeDefined();
   expect(within(games[1]).getByText("103 RP")).toBeDefined();
   expect(groups[0].querySelector("details")).toBeNull();
   expect(

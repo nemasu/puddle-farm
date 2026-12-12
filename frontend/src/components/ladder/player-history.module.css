@@ -238,7 +238,7 @@
 .game + .game {
   border-top: 1px solid var(--line);
 }
-.gameOpponent {
+.gameRatings {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -334,7 +334,7 @@
     column-gap: 4px;
   }
   .game .outcome,
-  .gameOpponent {
+  .gameRatings {
     font-size: 0.6875rem;
   }
   .game .change {

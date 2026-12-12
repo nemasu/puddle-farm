@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 
-export async function checkMatchupStreaming({ baseURL, state }, playerPath, {cookie = "", fallback = "Loading matchup statistics...", complete = "Matchups"} = {}) {
+export async function checkMatchupStreaming({ baseURL, state }, playerPath, {cookie = "", fallback = "Loading matchup statistics...", complete = "Global WR"} = {}) {
   // Hold each endpoint independently; no timing race with a short fake delay.
   for (const held of ["personal", "global"]) {
     const gate = [];

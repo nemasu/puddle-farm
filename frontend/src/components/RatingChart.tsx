@@ -289,11 +289,11 @@ const RatingChart = ({
   }));
   const number = new Intl.NumberFormat(language);
 
+  const timeZone = preferences?.useLocalTime
+    ? (validTimeZone(preferences.timeZone) ?? "UTC")
+    : "UTC";
   const dayMarkers = useMemo(() => {
     if (history === null) return [];
-    const timeZone = preferences?.useLocalTime
-      ? (validTimeZone(preferences.timeZone) ?? "UTC")
-      : "UTC";
     const dayKey = new Intl.DateTimeFormat("en", {
       timeZone,
       year: "numeric",
@@ -305,18 +305,18 @@ const RatingChart = ({
       day: "numeric",
       month: "short",
     });
-    const firstOfDay = new Map<string, { index: number; date: Date }>();
-    history.points.forEach((point, index) => {
-      const date = utcDate(point.timestamp);
+    const firstOfDay = new Map<string, { x: number; date: Date }>();
+    history.points.forEach(({ timestamp, x }) => {
+      const date = utcDate(timestamp);
       if (!date) return;
       const key = dayKey.format(date);
-      if (!firstOfDay.has(key)) firstOfDay.set(key, { index, date });
+      if (!firstOfDay.has(key)) firstOfDay.set(key, { x, date });
     });
-    return Array.from(firstOfDay.values(), ({ index, date }) => ({
-      x: index,
+    return Array.from(firstOfDay.values(), ({ x, date }) => ({
+      x,
       label: dayLabel.format(date),
     }));
-  }, [history, language, preferences]);
+  }, [history, language, timeZone]);
 
   function formatTimestamp(timestamp: string) {
     if (timestamp === "Now") return messages.now;

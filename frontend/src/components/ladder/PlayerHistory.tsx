@@ -127,7 +127,7 @@ export function LadderPlayerHistory({
             </p>
           )}
         </div>
-        {data && (pagination.offset > 0 || data.showNext) && (
+        {(pagination.offset > 0 || data?.showNext) && (
           <nav className={styles.pagination} aria-label={messages.history}>
             {pagination.offset > 0 ? (
               <Link
@@ -150,7 +150,7 @@ export function LadderPlayerHistory({
                 {previous}
               </button>
             )}
-            {data.showNext &&
+            {data?.showNext &&
             Number.isSafeInteger(pagination.offset + pagination.count) ? (
               <Link
                 href={pagePath(pagination.offset + pagination.count)}
@@ -294,12 +294,22 @@ export function LadderPlayerHistory({
                               win={game.result_win}
                               language={language}
                             />
-                            <span className={styles.gameOpponent}>
+                            <span className={styles.gameRatings}>
+                              <span className={styles.screenReaderOnly}>
+                                {messages.rating}:{" "}
+                              </span>
+                              <span>
+                                {Utils.displayRating(game.own_rating_value)}
+                              </span>
                               <span aria-hidden="true">vs</span>
                               <span className={styles.screenReaderOnly}>
                                 {messages.opponentRating}:{" "}
                               </span>
-                              {Utils.displayRating(game.opponent_rating_value)}
+                              <span>
+                                {Utils.displayRating(
+                                  game.opponent_rating_value,
+                                )}
+                              </span>
                             </span>
                             <span className={styles.gameTime}>
                               <span

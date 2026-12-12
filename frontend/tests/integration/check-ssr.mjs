@@ -143,16 +143,24 @@ await withNextFixture(async ({ state, baseURL }) => {
   assert.ok(state.requests.includes("/api/player/search?search_string=first&exact=false"));
 
   const playerId = "9007199254740993";
+  const previewPath = `/player-preview/${playerId}?character=SO`;
   for (const agent of ["Discordbot", "Twitterbot", "facebookexternalhit"]) {
     const response = await fetch(`${baseURL}/player/${playerId}/SO`, { headers: { "User-Agent": agent } });
     const html = await response.text();
     const head = new JSDOM(html).window.document.head;
     assert.ok(head.querySelector('meta[property="og:title"]').content.includes("Puddle Farm"));
     assert.equal(head.querySelector('meta[property="og:url"]').content, `https://puddle.farm/player/${playerId}/SO`);
-    assert.equal(head.querySelector('meta[property="og:image"]').content, "https://puddle.farm/logo192.png");
+    assert.equal(head.querySelector('meta[property="og:image"]').content, `https://puddle.farm${previewPath}`);
+    assert.equal(head.querySelector('meta[name="twitter:image"]').content, `https://puddle.farm${previewPath}`);
     assert.equal(head.querySelector('meta[name="twitter:card"]').content, "summary");
     assert.match(head.querySelector('meta[property="og:description"]').content, /Matches:/);
   }
+  const preview = await fetch(`${baseURL}${previewPath}`);
+  assert.equal(preview.status, 200);
+  assert.equal(preview.headers.get("content-type"), "image/png");
+  assert.equal(preview.headers.get("cache-control"), "no-store");
+  const savedAvatar = await fetch(`${baseURL}/api/avatar/${playerId}`);
+  assert.deepEqual(await preview.arrayBuffer(), await savedAvatar.arrayBuffer());
 
   await redirects(`/player/${playerId}`, `/player/${playerId}/SO`);
   const beforePlayer = state.requests.length;
@@ -168,7 +176,7 @@ await withNextFixture(async ({ state, baseURL }) => {
   assert.equal(playerRequests.filter((url) => url === `/api/player/${playerId}`).length, 1, "metadata and page share the player read");
   assert.ok(playerRequests.includes(`/api/player/${playerId}/SO/history?count=2&offset=0`));
   assert.ok(playerRequests.includes(`/api/ratings/${playerId}/SO/100`));
-  assert.match(player.body.textContent, /Matchups/, "completed SSR includes the streamed matchup section");
+  assert.match(player.body.textContent, /Global WR/, "completed SSR includes the streamed matchup table");
   assert.match(player.querySelector('img[alt="Player Avatar"]').getAttribute("src"), /^data:image\/png;base64,/);
   assert.equal(playerRequests.filter((url) => url === `/api/avatar/${playerId}`).length, 1);
   assert.match(player.body.textContent, /Hello <comment>/);
@@ -183,6 +191,22 @@ await withNextFixture(async ({ state, baseURL }) => {
   }
   state.profileMissing = true;
   try {
+    const logo = await readFile(new URL("../../public/logo192.png", import.meta.url));
+    const portraits = [];
+    for (const character of ["SO", "KY", "RG"]) {
+      const response = await fetch(`${baseURL}/player-preview/${playerId}?character=${character}`);
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get("content-type"), "image/png");
+      const png = Buffer.from(await response.arrayBuffer());
+      assert.equal(png.readUInt32BE(16), 192);
+      assert.equal(png.readUInt32BE(20), 192);
+      assert.notDeepEqual(png, logo);
+      portraits.push(png);
+    }
+    assert.equal(new Set(portraits.map((png) => png.toString("base64"))).size, portraits.length);
+    const fallback = await fetch(`${baseURL}/player-preview/${playerId}`);
+    assert.equal(fallback.status, 200);
+    assert.deepEqual(Buffer.from(await fallback.arrayBuffer()), logo);
     const missingProfile = await page(`/player/${playerId}/SO/2/0`);
     assert.equal(missingProfile.querySelector('img[alt="Player Avatar"]'), null);
     assert.ok(!missingProfile.body.textContent.includes("Hello <comment>"));

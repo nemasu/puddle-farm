@@ -166,8 +166,8 @@ export async function checkLadderThemeBrowser({ call, evaluate, navigate, waitFo
 
     await setRatingColors("false");
     await navigate(`${baseURL}/player/9007199254740993/SO/2/0`);
-    const deltaColor = 'getComputedStyle(document.querySelector("[data-player-history] [data-rating-change] .MuiTypography-root")).color';
-    assert.equal(await evaluate(deltaColor), "rgb(76, 175, 80)");
+    const deltaColor = 'getComputedStyle(document.querySelector("[data-player-history] summary [data-rating-change] .MuiTypography-root")).color';
+    assert.equal(await evaluate(deltaColor), "rgb(114, 215, 138)");
     await call("Emulation.setScriptExecutionDisabled", { value: false });
     await navigate(`${baseURL}/player/9007199254740993/SO/2/0`);
     await waitFor(chartHasThresholdColor(154, 97, 207));
@@ -178,7 +178,7 @@ export async function checkLadderThemeBrowser({ call, evaluate, navigate, waitFo
     await waitFor(chartHasThresholdColor(104, 32, 160));
     const [lightSeries, lightSwatch] = await evaluate(ratingChartColors);
     assert.equal(lightSeries, lightSwatch);
-    assert.equal(await evaluate(deltaColor), "rgb(76, 175, 80)");
+    assert.equal(await evaluate(deltaColor), "rgb(8, 127, 35)");
 
     await setDesign("classic");
     await navigate(settings);

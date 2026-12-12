@@ -12,7 +12,6 @@ fn serialize_i64_as_string<S: Serializer>(v: &i64, s: S) -> Result<S::Ok, S::Err
     s.serialize_str(&v.to_string())
 }
 use std::collections::{HashMap, HashSet};
-use std::ops::Deref;
 use std::vec;
 use tower_http::cors::{Any, CorsLayer};
 use tracing_appender::non_blocking::WorkerGuard;
@@ -82,6 +81,7 @@ pub const CHAR_NAMES: &[(&str, &str)] = &[
     ("LU", "Lucy"),
     ("JA", "Jam"),
     ("RK", "Robo-Ky"),
+    ("RG", "Ragna the Bloodedge"),
 ];
 
 async fn player(
@@ -932,6 +932,29 @@ fn init_tracing(prefix: &str) -> WorkerGuard {
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     dotenv::dotenv().expect("Failed to read .env file");
 
+    let args = std::env::args().skip(1).collect::<Vec<_>>();
+    let command = args.as_slice().first().map(String::as_str);
+    if command == Some("player-rating-fields") {
+        let [_, player_id] = args.as_slice() else {
+            return Err("usage: puddle-farm player-rating-fields <player_id>".into());
+        };
+        let player_id = player_id.parse::<i64>()?;
+        let response = ggst_api::get_player_stats(player_id.to_string()).await?;
+        let stats: serde_json::Value = serde_json::from_str(&response)?;
+        let fields = stats.as_object().ok_or("Expected a player stats JSON object")?;
+        let mut rating_fields = fields
+            .keys()
+            .filter(|key| key.ends_with("_MasterRatingPt") || key.ends_with("_RankMatchRatingPt"))
+            .peekable();
+        if rating_fields.peek().is_none() {
+            return Err("Player stats contained no rating fields".into());
+        }
+        for field in rating_fields {
+            println!("{field}");
+        }
+        return Ok(());
+    }
+
     let cors = CorsLayer::new()
         .allow_origin(Any)
         .allow_methods(vec![
@@ -968,8 +991,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         imdb::seed_leaderboard_timestamps(&mut redis).await?;
     }
 
-    let args = std::env::args().skip(1).collect::<Vec<_>>();
-    match args.get(0).map(|r| r.deref()) {
+    match command {
         //This runs the timed jobs: grab replay, update ratings, update ranking, etc.
         Some("pull") => {
             let _guard = init_tracing("pull");

@@ -285,6 +285,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-height: 36px;
   margin-bottom: 12px;
 }
 .winRateHeading h2 {
@@ -294,8 +295,9 @@
 .winRatePeriod {
   grid-column: 2;
   flex: none;
+  padding: 4px 0;
   color: var(--muted);
-  font-size: 0.75rem;
+  font: 400 0.75rem var(--body);
   white-space: nowrap;
 }
 .matchupPeriod {

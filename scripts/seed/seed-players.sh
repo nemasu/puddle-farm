@@ -8,10 +8,10 @@ PSQL="docker exec -i pf-postgres psql -v ON_ERROR_STOP=1 -U user -d puddle_farm"
 
 N="${1:-200}"
 ID_BASE=900000000000000
-NUM_CHARS=34
+NUM_CHARS=35
 
 # rank_idx -> [lo, hi] rating range, mirrors frontend/src/utils/Utils.jsx rankThresholds
-$PSQL -v id_base="$ID_BASE" -v n="$N" <<'SQL'
+$PSQL -v id_base="$ID_BASE" -v n="$N" -v num_chars="$NUM_CHARS" <<'SQL'
 BEGIN;
 
 DELETE FROM player_ratings WHERE id >= :id_base;
@@ -49,7 +49,7 @@ players_gen AS (
   SELECT s, (s % 19) AS rank_idx FROM generate_series(1, :n) s
 )
 INSERT INTO player_ratings (id, char_id, value)
-SELECT :id_base + pg.s, (pg.s % 34), r.lo + (random() * (r.hi - r.lo))::int  -- 34 == NUM_CHARS below (this heredoc can't see bash vars)
+SELECT :id_base + pg.s, (pg.s % :num_chars), r.lo + (random() * (r.hi - r.lo))::int
 FROM players_gen pg
 JOIN ranks r ON r.idx = pg.rank_idx;
 
@@ -87,7 +87,7 @@ extra_char AS (
   SELECT
     mcp.id,
     (
-      SELECT c FROM generate_series(0, 33) c
+      SELECT c FROM generate_series(0, :num_chars - 1) c
       WHERE c NOT IN (SELECT char_id FROM player_ratings WHERE player_ratings.id = mcp.id)
       ORDER BY random() LIMIT 1
     ) AS char_id,

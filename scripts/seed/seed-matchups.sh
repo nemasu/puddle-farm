@@ -9,7 +9,7 @@ cd "$REPO_ROOT"
 PSQL="docker exec -i pf-postgres psql -v ON_ERROR_STOP=1 -U user -d puddle_farm"
 
 ID_BASE=900000000000000
-NUM_CHARS=34
+NUM_CHARS=35
 
 matchup_json() {
   local char_id="$1"

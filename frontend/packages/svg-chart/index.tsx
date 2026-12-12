@@ -17,7 +17,7 @@ const HOUR = 3600;
 const DAY = 24 * HOUR;
 const NO_REFERENCE_LINES: readonly ReferenceLine[] = [];
 const NO_VERTICAL_LINES: readonly VerticalLine[] = [];
-const MIN_LABEL_GAP = 44;
+const VERTICAL_LABEL_WIDTH = 72;
 
 export function linearAxis(low: number, high: number) {
   const target = (high - low || 1) / 5;
@@ -141,13 +141,13 @@ export function SvgLineChart({
     let lastX = -Infinity;
     verticalLines.forEach(({ x, label }) => {
       if (!label) return;
-      const markerX = plot.x(x);
-      if (markerX - lastX < MIN_LABEL_GAP) return;
-      lastX = markerX;
-      labels.push({ key: x, x: markerX, label });
+      const labelX = Math.min(plot.x(x), width - VERTICAL_LABEL_WIDTH / 2);
+      if (labelX - lastX < VERTICAL_LABEL_WIDTH) return;
+      lastX = labelX;
+      labels.push({ key: x, x: labelX, label });
     });
     return labels;
-  }, [plot, verticalLines]);
+  }, [plot, verticalLines, width]);
   const point = active === undefined ? undefined : points[active];
   const pointX = point ? plot.x(point.x) : 0;
   const pointY = point ? plot.y(point.y) : 0;
@@ -198,7 +198,7 @@ export function SvgLineChart({
               key={key}
               x={x}
               y={height - 8}
-              textAnchor={x > width - 48 ? "end" : "middle"}
+              textAnchor="middle"
             >
               {label}
             </text>

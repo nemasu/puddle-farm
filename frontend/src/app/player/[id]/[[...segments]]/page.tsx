@@ -48,6 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       characterPosition: selected?.top_char,
       games: selected?.match_count,
       url: `/player/${parsed.id}${selected ? `/${character}` : ""}`,
+      image: `/player-preview/${parsed.id}${selected ? `?${new URLSearchParams({ character: selected.char_short })}` : ""}`,
     });
   } catch {
     return base;

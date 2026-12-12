@@ -91,6 +91,7 @@ fn get_json_char_code(char_code: &str) -> String {
         "LU" => "LUC".to_string(),
         "JA" => "USG".to_string(),
         "RK" => "ABS".to_string(),
+        "RG" => "KAO".to_string(),
         _ => char_code.to_string(),
     }
 }

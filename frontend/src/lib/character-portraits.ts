@@ -37,6 +37,7 @@ const portraitCrops: Record<string, readonly [number, number, number]> = {
   LU: [322, 494, 266],
   JA: [623, 421, 200],
   RK: [621, 444, 238],
+  RG: [660, 325, 280],
 };
 
 export function getCharacterPortrait(short: string) {
