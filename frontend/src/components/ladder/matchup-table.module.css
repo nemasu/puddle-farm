@@ -1,17 +1,11 @@
 .root {
   display: flex;
   flex-direction: column;
-  height: 100%;
   min-height: 0;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .scroll {
-  flex: 1;
-  min-height: 0;
-  margin-right: -14px;
-  padding-right: 14px;
-  overflow: auto;
-  overscroll-behavior: contain;
+  min-width: 0;
 }
 .table {
   width: 100%;
@@ -176,10 +170,6 @@
   overflow-wrap: anywhere;
 }
 @media (max-width: 600px) {
-  .scroll {
-    margin-right: -8px;
-    padding-right: 10px;
-  }
   .table {
     display: none;
   }

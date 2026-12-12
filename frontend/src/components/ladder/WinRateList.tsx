@@ -31,56 +31,50 @@ export function WinRateList({
   return (
     <>
       <WinRateFilters language={language} sort={sort} onSortChange={setSort} />
-      <div className={styles.winRateViewport}>
-        <div className={styles.winRates}>
-          {rows.map((row) => {
-            const name = characterLabel(
-              row.char_short,
-              row.char_name,
-              language,
-            );
-            const rate = (row.wins / row.total_games) * 100;
-            return (
-              <div className={styles.winRateRow} key={row.char_short}>
-                <Link
-                  className={styles.winRateCharacter}
-                  href={`/top/${encodeURIComponent(row.char_short)}`}
-                  title={name}
-                >
-                  <CharacterPortrait
-                    short={row.char_short}
-                    className={styles.winRatePortrait}
-                  />
-                  <span className={styles.winRateDetails}>
-                    <span className={styles.winRateName}>{name}</span>
-                    <meter
-                      className={styles.winRateTrack}
-                      min={0}
-                      max={100}
-                      value={rate}
-                      aria-label={name}
-                      style={
-                        {
-                          "--win-color": rate < 50 ? "#e8282f" : "#25e7d4",
-                        } as CSSProperties
-                      }
-                    >
-                      {rate.toFixed(1)}%
-                    </meter>
-                  </span>
-                </Link>
-                <div className={styles.winRateStats}>
-                  <b>{rate.toFixed(1)}%</b>
-                  <small
-                    title={`${row.wins} ${messages.wins} / ${row.total_games - row.wins} ${messages.losses} · ${row.total_games} ${messages.games}`}
+      <div className={styles.winRates}>
+        {rows.map((row) => {
+          const rate = (row.wins / row.total_games) * 100;
+          const name = characterLabel(row.char_short, row.char_name, language);
+          return (
+            <div className={styles.winRateRow} key={row.char_short}>
+              <Link
+                className={styles.winRateCharacter}
+                href={`/top/${encodeURIComponent(row.char_short)}`}
+                title={name}
+              >
+                <CharacterPortrait
+                  short={row.char_short}
+                  className={styles.winRatePortrait}
+                />
+                <span className={styles.winRateDetails}>
+                  <span className={styles.winRateName}>{name}</span>
+                  <meter
+                    className={styles.winRateTrack}
+                    min={0}
+                    max={100}
+                    value={rate}
+                    aria-label={name}
+                    style={
+                      {
+                        "--win-color": rate < 50 ? "#e8282f" : "#25e7d4",
+                      } as CSSProperties
+                    }
                   >
-                    {row.wins}–{row.total_games - row.wins} · {row.total_games}
-                  </small>
-                </div>
+                    {rate.toFixed(1)}%
+                  </meter>
+                </span>
+              </Link>
+              <div className={styles.winRateStats}>
+                <b>{rate.toFixed(1)}%</b>
+                <small
+                  title={`${row.wins} ${messages.wins} / ${row.total_games - row.wins} ${messages.losses} · ${row.total_games} ${messages.games}`}
+                >
+                  {row.wins}–{row.total_games - row.wins} · {row.total_games}
+                </small>
               </div>
-            );
-          })}
-        </div>
+            </div>
+          );
+        })}
       </div>
     </>
   );

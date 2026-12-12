@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
+import { characterImages } from "../../lib/character-images";
 import { getMessages } from "../../lib/i18n";
-import { characterLabel, getCharacterArt } from "../../lib/ladder-characters";
+import { characterLabel, getCharacter } from "../../lib/ladder-characters";
 import type { RankingEntry } from "../../lib/rankings";
 import type { Language } from "../../lib/site-preferences";
 import { Utils } from "../../utils/Utils";
@@ -14,20 +15,20 @@ export type LadderRow = Pick<
   Partial<Pick<RankingEntry, "rank" | "tags" | "is_legend">>;
 
 function CharacterArt({ player }: { player: LadderRow }) {
-  const art = getCharacterArt(player.char_short);
-  if (!art) return null;
+  const character = getCharacter(player.char_short);
+  if (!character) return null;
   const focus = {
-    "--fx": art.x + (art.rankingOffsetX ?? 0),
-    "--fy": art.y,
-    "--k": 1 / art.scale,
+    "--fx": character.ranking.x,
+    "--fy": character.ranking.y,
+    "--k": 1 / character.ranking.scale,
   } as CSSProperties;
   return (
     <>
-      <span className={styles.ghost}>{art.en.toUpperCase()}</span>
+      <span className={styles.ghost}>{character.en.toUpperCase()}</span>
       <span className={styles.artImage} style={focus}>
         {/* biome-ignore lint/performance/noImgElement: decorative local art has fixed source geometry and no optimizer request. */}
         <img
-          src={`/ladder/characters/${art.art}.webp`}
+          src={characterImages[character.art].src}
           alt=""
           width={1600}
           height={1600}

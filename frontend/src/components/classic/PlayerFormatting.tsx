@@ -5,11 +5,21 @@ import { formatDisplayTime, utcDate } from "../../lib/display-preferences";
 import { Utils } from "../../utils/Utils";
 import { useDisplayPreferences } from "../DisplayPreferences";
 
-export function PlayerDateTime({ value }: { value: string }) {
+export function PlayerDateTime({
+  value,
+  dateOnly = false,
+}: {
+  value: string;
+  dateOnly?: boolean;
+}) {
   const preferences = useDisplayPreferences();
+  const text = formatDisplayTime(value, preferences);
   return (
-    <time dateTime={utcDate(value)?.toISOString()}>
-      {formatDisplayTime(value, preferences)}
+    <time
+      dateTime={utcDate(value)?.toISOString()}
+      title={dateOnly ? text : undefined}
+    >
+      {dateOnly ? text.slice(0, 10) : text}
     </time>
   );
 }

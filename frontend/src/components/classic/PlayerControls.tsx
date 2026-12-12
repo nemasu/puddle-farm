@@ -2,6 +2,7 @@
 
 import RefreshIcon from "@mui/icons-material/Refresh";
 import {
+  Alert,
   Button,
   Dialog,
   DialogActions,
@@ -9,6 +10,7 @@ import {
   DialogContentText,
   DialogTitle,
   IconButton,
+  Snackbar,
   Tooltip,
   Typography,
 } from "@mui/material";
@@ -70,8 +72,10 @@ export function PlayerSync({
 
 export function PlayerAutoRefresh({
   language = "en",
+  compact = false,
 }: {
   language?: Language;
+  compact?: boolean;
 } = {}) {
   const messages = getMessages(language).player;
   const router = useRouter();
@@ -81,9 +85,16 @@ export function PlayerAutoRefresh({
   }, [router]);
   const preferences = usePreferencesContext();
   const countdown = useAutoUpdate(refresh, preferences?.preferences.autoUpdate);
-  return countdown === null ? null : (
+  if (countdown === null) return null;
+  const label = `${messages.autoUpdate} ${countdown} ${messages.seconds}`;
+  return compact ? (
+    <span role="timer" title={label} aria-label={label}>
+      <span data-auto-update-label>{messages.autoUpdate} </span>
+      {Math.floor(countdown / 60)}:{String(countdown % 60).padStart(2, "0")}
+    </span>
+  ) : (
     <Typography variant="h6" gutterBottom>
-      {messages.autoUpdate} {countdown} {messages.seconds}
+      {label}
     </Typography>
   );
 }
@@ -91,9 +102,11 @@ export function PlayerAutoRefresh({
 export function PlayerProfileRefresh({
   playerId,
   language = "en",
+  compact = false,
 }: {
   playerId: bigint;
   language?: Language;
+  compact?: boolean;
 }) {
   const messages = getMessages(language).player;
   const router = useRouter();
@@ -126,6 +139,38 @@ export function PlayerProfileRefresh({
     } finally {
       setRefreshing(false);
     }
+  }
+
+  if (compact) {
+    const dismiss = () => setError(null);
+    return (
+      <>
+        <Tooltip title={messages.refreshProfile}>
+          <span>
+            <IconButton
+              size="small"
+              aria-label={messages.refreshProfile}
+              onClick={refresh}
+              disabled={refreshing || pending}
+              sx={{
+                color: "inherit",
+                opacity: 0.55,
+                "&:hover": { opacity: 1 },
+              }}
+            >
+              <RefreshIcon sx={{ fontSize: 16 }} />
+            </IconButton>
+          </span>
+        </Tooltip>
+        {error && (
+          <Snackbar open autoHideDuration={6000} onClose={dismiss}>
+            <Alert severity="error" onClose={dismiss}>
+              {error}
+            </Alert>
+          </Snackbar>
+        )}
+      </>
+    );
   }
 
   return (

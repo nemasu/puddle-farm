@@ -1,0 +1,139 @@
+.summary {
+  position: sticky;
+  display: grid;
+  gap: 32px;
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  .summary {
+    position: static;
+    display: contents;
+  }
+}
+.summary .summaryPanel {
+  padding-bottom: 0;
+}
+.record {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 12px;
+}
+.record > b {
+  font: 400 2.4rem / 1 var(--display);
+}
+.record small {
+  font-size: 1.2rem;
+}
+.record > span {
+  color: var(--muted);
+  font-size: 0.65rem;
+  line-height: 1.7;
+}
+.matchups {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.matchups li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.portrait {
+  --portrait-size: 32px;
+  grid-row: span 2;
+}
+.characterName {
+  justify-self: start;
+  min-width: 0;
+  color: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.characterName:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.matchupScore {
+  display: grid;
+  gap: 2px;
+  grid-column: 3;
+  grid-row: span 2;
+  text-align: right;
+  font-size: 0.75rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.matchupScore small {
+  color: var(--muted);
+  font-size: 0.6rem;
+}
+.matchups meter {
+  grid-column: 2;
+  width: 100%;
+  height: 5px;
+  appearance: none;
+  border: 0;
+  background: var(--surface-muted);
+}
+.matchups meter::-webkit-meter-bar {
+  background: var(--surface-muted);
+  border: 0;
+  border-radius: 0;
+}
+.matchups meter::-webkit-meter-optimum-value {
+  background: currentColor;
+  border-radius: 0;
+}
+.matchups meter::-moz-meter-bar {
+  background: currentColor;
+}
+.expand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+.expand:hover {
+  color: var(--red-ink);
+}
+.chart {
+  --svg-chart-height: 200px;
+  --svg-chart-mobile-height: 200px;
+  --svg-chart-line: var(--red-ink);
+  --svg-chart-grid: var(--line);
+  --svg-chart-axis-text: var(--muted);
+  --svg-chart-tooltip-bg: var(--solid);
+  --svg-chart-tooltip-text: #fff;
+}
+.loadMore {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: 700 0.75rem var(--body);
+  cursor: pointer;
+}
+.loadMore:hover {
+  border-color: var(--red);
+}
+.loadMore:disabled {
+  color: var(--muted);
+  cursor: progress;
+}
+.end {
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-align: center;
+}

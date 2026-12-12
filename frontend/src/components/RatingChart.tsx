@@ -209,11 +209,6 @@ const RatingChart = ({
                 };
 
         if (!showPreVanquisher) {
-          // if the user has less than 100 games, select his total game number
-          if (total_games < 100) {
-            setDuration(total_games.toString());
-          }
-
           // Clamp duration to total_games if not in available options (on character change for example)
           const items =
             total_games < 100
@@ -328,6 +323,7 @@ const RatingChart = ({
   return (
     <>
       <Box
+        data-rating-controls=""
         sx={{
           display: "flex",
           alignItems: "center",
@@ -336,7 +332,10 @@ const RatingChart = ({
           flexWrap: "wrap",
         }}
       >
-        <FormControl size="small" sx={{ minWidth: 140 }}>
+        <FormControl
+          size="small"
+          sx={{ minWidth: "var(--game-count-width, 140px)" }}
+        >
           <InputLabel>{messages.gameCount}</InputLabel>
           <Select
             value={duration}
@@ -406,6 +405,7 @@ const RatingChart = ({
       ) : history ? (
         <Box
           sx={(theme) => ({
+            width: "100%",
             "--svg-chart-height": "min(45vw, 440px)",
             "--svg-chart-mobile-height": "220px",
             "--svg-chart-line": RATING_COLOR,

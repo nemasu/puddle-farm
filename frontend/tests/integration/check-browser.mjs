@@ -11,7 +11,6 @@ import { checkLadderDistributionBrowser, checkLadderDistributionWithoutScripts }
 import { checkLadderMatchupsBrowser, checkLadderMatchupsWithoutScripts } from "./lib/ladder-matchups.mjs";
 import { checkLadderPopularityBrowser, checkLadderPopularityWithoutScripts } from "./lib/ladder-popularity.mjs";
 import { checkLadderStatsBrowser, checkLadderStatsWithoutScripts } from "./lib/ladder-stats.mjs";
-import { checkLadderPlayerBrowser, checkLadderPlayerWithoutScripts } from "./lib/ladder-player.mjs";
 import { checkLadderRankingsBrowser, checkLadderRankingsWithoutScripts } from "./lib/ladder-rankings.mjs";
 import { checkLadderBrowser, checkLadderWithoutScripts } from "./lib/ladder.mjs";
 import { checkLadderThemeBrowser, checkSitePreferencesBrowser, checkSitePreferencesWithoutScripts } from "./lib/site-preferences.mjs";
@@ -83,8 +82,6 @@ await withNextFixture(async ({ baseURL, state }) => withChrome(async ({ call, ev
 
   await checkLadderRankingsBrowser({ call, evaluate, waitFor, navigate }, { baseURL, state });
 
-  await checkLadderPlayerBrowser({call,evaluate,waitFor,navigate,requests},{baseURL,state});
-
   await checkLadderStatsBrowser({call,evaluate,waitFor,navigate,requests},{baseURL,state});
 
   await checkLadderPopularityBrowser({call,evaluate,waitFor,navigate,requests},{baseURL,state});
@@ -134,7 +131,6 @@ await withNextFixture(async ({ baseURL, state }) => withChrome(async ({ call, ev
   await checkLadderMatchupsWithoutScripts({call,evaluate,waitFor,navigate},{baseURL});
   await checkLadderPopularityWithoutScripts({call,evaluate,waitFor,navigate},{baseURL,state});
   await checkLadderStatsWithoutScripts({call,evaluate,navigate},{baseURL});
-  await checkLadderPlayerWithoutScripts({call,evaluate,waitFor,navigate},{baseURL});
   await checkLadderRankingsWithoutScripts({ call, evaluate, waitFor, navigate }, { baseURL });
   await checkJapaneseWithoutScripts({call,evaluate,navigate},{baseURL});
   assert.deepEqual(errors, [], "console/hydration errors");

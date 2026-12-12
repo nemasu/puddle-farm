@@ -244,7 +244,7 @@
   display: block;
   color: var(--ink);
   font: 400 clamp(1.1rem, 2vw, 1.4rem) / 1.15 var(--display);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .stats .timestamp {
   font-size: 1rem;
@@ -476,7 +476,7 @@
   padding: 2px 0 0 8px;
   color: white;
   font: 400 1.6rem / 1 var(--display);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   transform: skewX(-8deg);
   z-index: 1;
 }
