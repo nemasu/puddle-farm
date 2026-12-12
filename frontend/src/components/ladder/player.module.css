@@ -199,12 +199,6 @@
   font: 400 1.4rem var(--display);
   margin: 0 0 20px;
 }
-.chart {
-  min-height: 420px;
-}
-.chart :global(.MuiBox-root) {
-  margin-top: 15px;
-}
 .profile {
   border: 3px solid var(--frame);
   background: var(--surface);
@@ -274,9 +268,6 @@
   }
   .panel h2 {
     font-size: 1.2rem;
-  }
-  .chart {
-    min-height: 320px;
   }
 }
 
@@ -537,5 +528,32 @@
   }
   .winRateStats small {
     font-size: 0.6rem;
+  }
+}
+
+.ratingChart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 12px;
+}
+.ratingChart h2 {
+  margin: 0 auto 0 0;
+}
+.ratingChart :global(.player-rating-plot) {
+  --svg-chart-height: 340px;
+}
+.ratingChart [data-rating-controls] {
+  --game-count-width: 104px;
+  flex-wrap: nowrap;
+  margin-top: 0;
+  gap: 10px;
+}
+@media (max-width: 385px) {
+  .ratingChart [data-rating-controls] button {
+    padding: 4px;
+    font-size: 0.75rem;
+    line-height: 1.3;
   }
 }

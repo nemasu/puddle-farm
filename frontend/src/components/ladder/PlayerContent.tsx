@@ -355,7 +355,7 @@ export async function LadderPlayerContent({
                   language={language}
                 />
                 <section
-                  className={`${styles.panel} ${styles.chart}`}
+                  className={`${styles.panel} ${styles.ratingChart}`}
                   aria-labelledby="player-chart-title"
                 >
                   <h2 id="player-chart-title">{messages.chart}</h2>
