@@ -323,6 +323,7 @@ const RatingChart = ({
   return (
     <>
       <Box
+        data-rating-controls=""
         sx={{
           display: "flex",
           alignItems: "center",
@@ -331,7 +332,10 @@ const RatingChart = ({
           flexWrap: "wrap",
         }}
       >
-        <FormControl size="small" sx={{ minWidth: 140 }}>
+        <FormControl
+          size="small"
+          sx={{ minWidth: "var(--game-count-width, 140px)" }}
+        >
           <InputLabel>{messages.gameCount}</InputLabel>
           <Select
             value={duration}
@@ -401,6 +405,7 @@ const RatingChart = ({
       ) : history ? (
         <Box
           sx={(theme) => ({
+            width: "100%",
             "--svg-chart-height": "min(45vw, 440px)",
             "--svg-chart-mobile-height": "220px",
             "--svg-chart-line": RATING_COLOR,
