@@ -1,5 +1,15 @@
+.history {
+  scroll-margin-top: 10rem;
+  container-type: inline-size;
+}
+@media (max-width: 560px) {
+  .history {
+    scroll-margin-top: 12px;
+  }
+}
 .heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -8,11 +18,103 @@
 .heading .title {
   margin: 0;
 }
-.range {
-  margin: 0 0 12px;
+.gameRange {
   color: var(--muted);
-  font-size: 0.65rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.pagination,
+.pages,
+.pagination form,
+.pagination label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pagination {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font: 700 0.875rem var(--body);
   font-variant-numeric: lining-nums tabular-nums;
+}
+.heading + .pagination {
+  margin-block: 16px;
+}
+.pages {
+  gap: 2px;
+}
+.pages > *,
+.pagination button,
+.pagination input {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 6px;
+  text-decoration: none;
+  font: inherit;
+}
+.pages [aria-hidden] {
+  min-width: 20px;
+  color: var(--muted);
+}
+.pages [aria-current] {
+  background: var(--red-fill);
+  color: white;
+}
+.pages :is([rel], [aria-disabled]) {
+  border: 1px solid var(--line);
+  font: 400 1.5rem / 1 system-ui;
+}
+.pages [aria-disabled] {
+  opacity: 0.4;
+}
+.pages a:hover {
+  background: var(--surface-muted);
+  color: var(--red-ink);
+}
+.pagination form {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.pagination input {
+  appearance: textfield;
+  width: 4rem;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: center;
+  border: 1px solid var(--line);
+}
+.pagination button {
+  padding-inline: 14px;
+  border: 0;
+  background: var(--ink);
+  color: var(--surface);
+  cursor: pointer;
+}
+.pagination button:hover {
+  background: var(--red-fill);
+  color: white;
+}
+@container (max-width: 580px) {
+  .pagination {
+    justify-content: center;
+  }
+  .pages {
+    width: 100%;
+    max-width: 400px;
+    justify-content: center;
+  }
+  .pages > * {
+    flex: 1;
+    max-width: 44px;
+    min-width: 0;
+    padding: 0;
+  }
+  .pages [aria-hidden] {
+    flex: 0.5;
+    min-width: 0;
+  }
 }
 .matches {
   border-block: 1px solid var(--line);

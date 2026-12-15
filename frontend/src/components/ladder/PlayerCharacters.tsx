@@ -31,7 +31,7 @@ export function PlayerCharacters({
   const [expanded, setExpanded] = useState(false);
   if (!ratings.length) return null;
 
-  const query = view === "history" ? "" : `?view=${view}`;
+  const query = view === "overview" ? "" : `?view=${view}`;
   const label = (row: PlayerResponsePlayer) =>
     language === "en"
       ? row.character

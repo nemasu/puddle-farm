@@ -5,7 +5,6 @@ import { groupActivityMatches, type PlayerActivity } from "../../lib/player";
 import type { Language } from "../../lib/site-preferences";
 import { Utils } from "../../utils/Utils";
 import { AppLink as Link } from "../AppLink";
-import { PlayerAutoRefresh, PlayerSync } from "../classic/PlayerControls";
 import { PlayerRatingChange } from "../classic/PlayerFormatting";
 import { CharacterPortrait } from "./CharacterPortrait";
 import { HistoryTime } from "./HistoryTime";
@@ -50,37 +49,40 @@ export function LadderPlayerHistory({
   data,
   language,
   children,
-  id,
+  title,
+  controls,
+  backHref,
+  headingAside,
 }: {
   data: PlayerActivity | null;
   language: Language;
   children: ReactNode;
-  id: bigint;
+  title: ReactNode;
+  controls: ReactNode;
+  backHref?: string;
+  headingAside: ReactNode;
 }) {
   const messages = getMessages(language).player;
   const matches = data?.matches ?? [];
   return (
     <section
-      className={playerStyles.panel}
+      id="player-history"
+      className={`${playerStyles.panel} ${styles.history}`}
       aria-labelledby="player-history-title"
       data-player-history
     >
+      {backHref && (
+        <Link className={playerStyles.backLink} href={backHref} scroll={false}>
+          ← {messages.backToPlayer}
+        </Link>
+      )}
       <div className={styles.heading}>
         <h2 className={styles.title} id="player-history-title">
-          {messages.history}
+          {title}
         </h2>
-        <div className={playerStyles.refreshControls}>
-          <div className={playerStyles.autoRefresh}>
-            <PlayerAutoRefresh language={language} compact />
-          </div>
-          <PlayerSync playerId={id} language={language} />
-        </div>
+        {headingAside}
       </div>
-      {data && (
-        <p className={styles.range}>
-          {matches.length.toLocaleString(language)} {messages.games}
-        </p>
-      )}
+      {controls}
       {!data ? (
         <p role="alert">{messages.historyError}</p>
       ) : !matches.length ? (
@@ -233,7 +235,7 @@ export function LadderPlayerHistory({
           })}
         </ol>
       )}
-      <div className={styles.footer}>{children}</div>
+      {children && <div className={styles.footer}>{children}</div>}
     </section>
   );
 }

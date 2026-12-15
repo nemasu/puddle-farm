@@ -6,7 +6,7 @@ import type {
 import { groupMatches } from "../utils/player";
 import { type Pagination, parsePagination } from "./pagination";
 
-export type PlayerView = "history" | "matchups" | "rating";
+export type PlayerView = "overview" | "history" | "matchups" | "rating";
 
 export function parsePlayerRoute(rawId: string, segments: string[] = []) {
   const id = normalizePlayerId(rawId);

@@ -86,11 +86,14 @@ export default async function PlayerPage({ params, searchParams }: Props) {
     redirect(`/player/${id}/${findHighestRatedChar(player.ratings)}`);
   const selected = character ? findCharData(player.ratings, character) : null;
   if (presentation.design === "ladder") {
-    const requestedView = firstParam((await searchParams).view);
+    const query = await searchParams;
+    const requestedView = firstParam(query.view);
     const view =
-      requestedView === "matchups" || requestedView === "rating"
+      requestedView === "matchups" ||
+      requestedView === "rating" ||
+      requestedView === "history"
         ? requestedView
-        : "history";
+        : "overview";
     return (
       <LadderPlayerContent
         player={player}
@@ -98,6 +101,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
         pagination={route.segments?.[1] ? pagination : { count: 30, offset: 0 }}
         language={presentation.language}
         view={view}
+        requestedPage={firstParam(query.page)}
       />
     );
   }

@@ -22,6 +22,7 @@ import {
 import type { Language } from "../../lib/site-preferences";
 import { Utils } from "../../utils/Utils";
 import { AppLink as Link } from "../AppLink";
+import { PlayerAutoRefresh, PlayerSync } from "../classic/PlayerControls";
 import { CharacterPortrait } from "./CharacterPortrait";
 import { LinkArrow } from "./LinkArrow";
 import { LadderPlayerHistory } from "./PlayerHistory";
@@ -119,12 +120,12 @@ export function PlayerActivityContent({
   const number = (value: number) =>
     value.toLocaleString(language, { maximumFractionDigits: 1 });
 
-  function titleLink(view: "matchups" | "rating", label: string) {
+  function titleLink(view: "matchups" | "rating" | "history", label: string) {
     return (
       <Link
         className={styles.titleLink}
-        href={`${base}?view=${view}`}
-        scroll={false}
+        href={`${base}?view=${view}${view === "history" ? "#player-history" : ""}`}
+        scroll={view === "history"}
       >
         {label}
         <LinkArrow />
@@ -225,7 +226,26 @@ export function PlayerActivityContent({
       </aside>
       <div className={playerStyles.characterColumn}>
         {characterSummary}
-        <LadderPlayerHistory data={data} language={language} id={id}>
+        <LadderPlayerHistory
+          data={data}
+          language={language}
+          headingAside={
+            <div className={playerStyles.refreshControls}>
+              <div className={playerStyles.autoRefresh}>
+                <PlayerAutoRefresh language={language} compact />
+              </div>
+              <PlayerSync playerId={id} language={language} />
+            </div>
+          }
+          title={titleLink("history", messages.history)}
+          controls={
+            data && (
+              <div className={styles.gameCount}>
+                {matches.length.toLocaleString(language)} {messages.games}
+              </div>
+            )
+          }
+        >
           {retry && data && <p role="alert">{messages.historyError}</p>}
           {!data || data.hasMore || retry ? (
             <button

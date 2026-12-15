@@ -24,6 +24,12 @@
 .titleLink svg {
   flex: none;
 }
+.gameCount {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 0.65rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
 .record {
   display: flex;
   align-items: center;

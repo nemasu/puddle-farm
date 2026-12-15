@@ -23,6 +23,7 @@ import { PlayerProfileRefresh } from "../classic/PlayerControls";
 import Matchup from "../PlayerMatchup";
 import RatingChart from "../RatingChart";
 import { CharacterStats } from "./CharacterStats";
+import { FullHistory } from "./FullHistory";
 import { PlayerActivityContent } from "./PlayerActivity";
 import { PlayerCharacters } from "./PlayerCharacters";
 import { ProfileList } from "./ProfileList";
@@ -127,16 +128,18 @@ export async function LadderPlayerContent({
   pagination,
   language,
   view,
+  requestedPage,
 }: {
   player: PlayerResponse;
   selected: PlayerResponsePlayer | null;
   pagination: Pagination;
   language: Language;
   view: PlayerView;
+  requestedPage?: string;
 }) {
   const messages = getMessages(language).player;
   const [history, aliases] = await Promise.all([
-    selected && view === "history"
+    selected && view === "overview"
       ? getPlayerActivity(player.id, selected, pagination)
       : null,
     optionalJson<string[]>(`/alias/${player.id}`),
@@ -169,6 +172,18 @@ export async function LadderPlayerContent({
       </>
     );
   } else if (view === "history") {
+    content = (
+      <div className={styles.workspace}>
+        {characterRoster}
+        <FullHistory
+          id={player.id}
+          selected={selected}
+          language={language}
+          requestedPage={requestedPage}
+        />
+      </div>
+    );
+  } else if (view === "overview") {
     content = (
       <PlayerActivityContent
         key={`${player.id}-${character}-${pagination.count}-${pagination.offset}`}
