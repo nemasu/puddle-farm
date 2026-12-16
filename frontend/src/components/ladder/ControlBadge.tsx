@@ -6,8 +6,8 @@ import type { Language } from "../../lib/site-preferences";
 import styles from "./control-badge.module.css";
 
 /**
- * Rank icon with the control scheme badge on its lower left corner.
- * Unknown or missing control types render the icon alone.
+ * Wraps a rank icon with a control-type badge (small by default, large for ranking tables).
+ * Unknown or missing control types render the rank icon alone.
  */
 export function RankWithControl({
   control,
@@ -30,7 +30,9 @@ export function RankWithControl({
 
   return (
     <span
-      className={size === "large" ? `${styles.wrapper} ${styles.large}` : styles.wrapper}
+      className={
+        size === "large" ? `${styles.wrapper} ${styles.large}` : styles.wrapper
+      }
     >
       {children}
       {badge && (
