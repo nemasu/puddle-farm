@@ -139,6 +139,8 @@ export const ja: Messages = {
     collapseList: "折りたたむ",
     previousNames: "以前の名前",
     platform: "プラットフォーム",
+    classicControls: "クラシックタイプ",
+    nexusControls: "ネクサスタイプ",
     currentRating: "現在",
     peakRating: "最高",
     bestWinTitle: "最高レートの勝利",

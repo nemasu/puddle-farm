@@ -60,9 +60,9 @@ pub struct Replay {
     _int2: i64,
     pub floor: i64,
     pub player1_character: i64,
-    _player1_control_type: i64,
+    pub player1_control_type: i64,
     pub player2_character: i64,
-    _player2_control_type: i64,
+    pub player2_control_type: i64,
     pub player1: Player,
     pub player2: Player,
     pub winner: i64,
@@ -90,10 +90,10 @@ mod replay_tests {
         let replay: Replay = rmp_serde::from_slice(&bytes).unwrap();
 
         assert_eq!(replay.player1_character, 34);
-        assert_eq!(replay._player1_control_type, 1);
+        assert_eq!(replay.player1_control_type, 1);
         assert_eq!(replay.player1.id, "101");
         assert_eq!(replay.player2_character, 13);
-        assert_eq!(replay._player2_control_type, 0);
+        assert_eq!(replay.player2_control_type, 0);
         assert_eq!(replay.player2.id, "102");
         assert_eq!(replay.winner, 2);
     }

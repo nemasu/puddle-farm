@@ -136,6 +136,8 @@ export const en = {
     collapseList: "Collapse",
     previousNames: "Previous names",
     platform: "Platform",
+    classicControls: "Classic Controls",
+    nexusControls: "Nexus Controls",
     currentRating: "Current",
     peakRating: "Peak",
     bestWinTitle: "Best win",

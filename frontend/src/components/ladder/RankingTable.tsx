@@ -6,13 +6,14 @@ import type { RankingEntry } from "../../lib/rankings";
 import type { Language } from "../../lib/site-preferences";
 import { Utils } from "../../utils/Utils";
 import { AppLink as Link } from "../AppLink";
+import { RankWithControl } from "./ControlBadge";
 import styles from "./ladder.module.css";
 
 export type LadderRow = Pick<
   RankingEntry,
   "id" | "name" | "rating" | "char_short" | "char_long"
 > &
-  Partial<Pick<RankingEntry, "rank" | "tags" | "is_legend">>;
+  Partial<Pick<RankingEntry, "rank" | "tags" | "is_legend" | "control">>;
 
 function CharacterArt({ player }: { player: LadderRow }) {
   const character = getCharacter(player.char_short);
@@ -90,11 +91,17 @@ export function LadderRankingTable({
               <td className={styles.playerCell}>
                 <RowBanner player={player} />
                 <span className={styles.rankIcon}>
-                  {Utils.displayRankIcon(
-                    player.rating,
-                    "84px",
-                    legend || player.is_legend === true,
-                  )}
+                  <RankWithControl
+                    control={player.control}
+                    language={language}
+                    size="large"
+                  >
+                    {Utils.displayRankIcon(
+                      player.rating,
+                      "84px",
+                      legend || player.is_legend === true,
+                    )}
+                  </RankWithControl>
                 </span>
                 {(player.tags ?? []).length > 0 && (
                   <span className={styles.tags}>

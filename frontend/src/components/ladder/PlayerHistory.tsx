@@ -7,6 +7,7 @@ import { Utils } from "../../utils/Utils";
 import { AppLink as Link } from "../AppLink";
 import { PlayerRatingChange } from "../classic/PlayerFormatting";
 import { CharacterPortrait } from "./CharacterPortrait";
+import { RankWithControl } from "./ControlBadge";
 import { HistoryTime } from "./HistoryTime";
 import playerStyles from "./player.module.css";
 import styles from "./player-history.module.css";
@@ -149,11 +150,16 @@ export function LadderPlayerHistory({
                       </span>
                     </span>
                     <span className={styles.rating}>
-                      {Utils.displayRankIcon(
-                        oldestMatch.opponent_rating_value,
-                        "32px",
-                        oldestMatch.opponent_is_legend,
-                      )}
+                      <RankWithControl
+                        control={match.opponent_control}
+                        language={language}
+                      >
+                        {Utils.displayRankIcon(
+                          oldestMatch.opponent_rating_value,
+                          "32px",
+                          oldestMatch.opponent_is_legend,
+                        )}
+                      </RankWithControl>
                       {Utils.displayRating(oldestMatch.opponent_rating_value)}
                     </span>
                     <span

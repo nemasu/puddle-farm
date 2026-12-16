@@ -25,10 +25,12 @@ pub struct Game {
     pub name_a: String,
     pub char_a: i16,
     pub platform_a: i16,
+    pub control_a: i16,
     pub id_b: i64,
     pub name_b: String,
     pub char_b: i16,
     pub platform_b: i16,
+    pub control_b: i16,
     pub winner: i16,
     pub game_floor: i16,
     pub value_a: i64,
@@ -50,6 +52,7 @@ pub struct PlayerRating {
     pub id: i64,
     pub char_id: i16,
     pub value: i64,
+    pub control: i16,
 }
 
 #[derive(Selectable, Insertable, Queryable, Clone)]

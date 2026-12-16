@@ -31,6 +31,15 @@ struct PlayerResponsePlayer {
     top_defeated: TopDefeated,
     top_rating: TopRating,
     is_legend: bool,
+    control: String,
+}
+
+pub fn control_label(control: i16) -> &'static str {
+    match control {
+        0 => "Classic",
+        1 => "Nexus",
+        _ => "Unknown",
+    }
 }
 
 #[derive(Serialize, Clone)]
@@ -41,12 +50,14 @@ pub struct TopDefeated {
     pub name: String,
     pub char_short: String,
     pub value: i64,
+    pub control: String,
 }
 
 #[derive(Serialize, Clone)]
 pub struct TopRating {
     pub timestamp: String,
     pub value: i64,
+    pub control: String,
 }
 
 pub async fn handle_get_player(
@@ -75,6 +86,7 @@ pub async fn handle_get_player(
                     name: "N/A".to_string(),
                     char_short: "N/A".to_string(),
                     value: 0,
+                    control: "Unknown".to_string(),
                 })
                 .clone(),
             top_rating: top_rating
@@ -82,9 +94,11 @@ pub async fn handle_get_player(
                 .unwrap_or(&TopRating {
                     timestamp: "N/A".to_string(),
                     value: 0,
+                    control: "Unknown".to_string(),
                 })
                 .clone(),
             is_legend: legend_keys.contains(&(p.0.id, p.1.char_id as i64)),
+            control: control_label(p.1.control).to_string(),
         })
         .collect();
 
@@ -232,6 +246,105 @@ use super::*;
         assert_eq!(response.platform, "PC");
     }
 
+    #[test]
+    fn control_label_maps_known_and_unknown_values() {
+        assert_eq!(control_label(0), "Classic");
+        assert_eq!(control_label(1), "Nexus");
+        assert_eq!(control_label(2), "Unknown");
+        assert_eq!(control_label(-1), "Unknown");
+    }
+
+    #[tokio::test]
+    async fn get_player_control_comes_from_rating_row() {
+        for (stored, expected) in [(0, "Classic"), (1, "Nexus"), (7, "Unknown")] {
+            let (mut player_char, match_counts, top_chars, top_defeated, top_rating, top_global, tags) =
+                get_test_player_data();
+
+            player_char[0].1.control = stored;
+
+            let response = handle_get_player(
+                player_char,
+                match_counts,
+                top_chars,
+                top_defeated,
+                top_rating,
+                top_global,
+                tags,
+                HashSet::new(),
+            )
+            .await
+            .unwrap();
+
+            assert_eq!(response.ratings[0].control, expected);
+        }
+    }
+
+    #[tokio::test]
+    async fn get_player_missing_top_entries_have_unknown_control() {
+        let (player_char, match_counts, top_chars, _top_defeated, _top_rating, top_global, tags) =
+            get_test_player_data();
+
+        let response = handle_get_player(
+            player_char,
+            match_counts,
+            top_chars,
+            HashMap::new(),
+            HashMap::new(),
+            top_global,
+            tags,
+            HashSet::new(),
+        )
+        .await
+        .unwrap();
+
+        assert_eq!(response.ratings[0].top_defeated.control, "Unknown");
+        assert_eq!(response.ratings[0].top_rating.control, "Unknown");
+    }
+
+    #[tokio::test]
+    async fn get_player_keeps_top_entry_controls() {
+        let (player_char, match_counts, top_chars, _top_defeated, _top_rating, top_global, tags) =
+            get_test_player_data();
+
+        let mut top_defeated = HashMap::new();
+        top_defeated.insert(
+            0,
+            TopDefeated {
+                timestamp: "2026-12-16 00:00:00".to_string(),
+                id: 2,
+                name: "Other".to_string(),
+                char_short: "SO".to_string(),
+                value: 1200,
+                control: "Nexus".to_string(),
+            },
+        );
+        let mut top_rating = HashMap::new();
+        top_rating.insert(
+            0,
+            TopRating {
+                timestamp: "2026-12-16 00:00:00".to_string(),
+                value: 1100,
+                control: "Classic".to_string(),
+            },
+        );
+
+        let response = handle_get_player(
+            player_char,
+            match_counts,
+            top_chars,
+            top_defeated,
+            top_rating,
+            top_global,
+            tags,
+            HashSet::new(),
+        )
+        .await
+        .unwrap();
+
+        assert_eq!(response.ratings[0].top_defeated.control, "Nexus");
+        assert_eq!(response.ratings[0].top_rating.control, "Classic");
+    }
+
     fn get_test_player_data() -> (
         Vec<(Player, PlayerRating)>,
         HashMap<i16, i32>,
@@ -253,6 +366,7 @@ use super::*;
                 char_id: 0,
                 value: 1000,
                 id: 1,
+                control: 0,
             },
         )];
         let mut match_counts = HashMap::new();

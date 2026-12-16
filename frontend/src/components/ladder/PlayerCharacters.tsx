@@ -9,6 +9,7 @@ import type { Language } from "../../lib/site-preferences";
 import { Utils } from "../../utils/Utils";
 import { AppLink as Link } from "../AppLink";
 import { CharacterPortrait } from "./CharacterPortrait";
+import { RankWithControl } from "./ControlBadge";
 import playerStyles from "./player.module.css";
 import styles from "./player-characters.module.css";
 
@@ -64,7 +65,9 @@ export function PlayerCharacters({
           {row.match_count.toLocaleString(language)} {messages.games}
         </small>
         <div className={styles.rating}>
-          {Utils.displayRankIcon(row.rating, "24px", row.is_legend)}
+          <RankWithControl control={row.control} language={language}>
+            {Utils.displayRankIcon(row.rating, "24px", row.is_legend)}
+          </RankWithControl>
           {Utils.displayRating(row.rating)}
         </div>
       </Link>

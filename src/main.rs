@@ -91,8 +91,15 @@ async fn player(
 ) -> Result<Json<crate::handlers::player::PlayerResponse>, (StatusCode, String)> {
     let mut db = pools.db_pool.get().await.unwrap();
 
-    let (player_char, match_counts, mut top_chars, top_defeated, top_rating, mut top_global, tags) =
-        match db::get_player_response_data(id, &mut db).await {
+    let (
+        player_char,
+        match_counts,
+        mut top_chars,
+        top_defeated,
+        top_rating,
+        mut top_global,
+        tags,
+    ) = match db::get_player_response_data(id, &mut db).await {
             Ok(response) => response,
             Err(e) => return Err((StatusCode::NOT_FOUND, e)),
         };
@@ -209,6 +216,7 @@ fn build_rank_response(
     entries: &[responses::LeaderboardEntry],
     legend_keys: &HashSet<(i64, i64)>,
     player_tags: &HashMap<i64, Vec<(String, String)>>,
+    controls: &HashMap<(i64, i16), i16>,
     offset: usize,
     count: usize,
 ) -> handlers::top::RankResponse {
@@ -233,6 +241,11 @@ fn build_rank_response(
                 char_short: CHAR_NAMES[e.char_id as usize].0.to_string(),
                 char_long: CHAR_NAMES[e.char_id as usize].1.to_string(),
                 is_legend: legend_keys.contains(&(id, e.char_id)),
+                control: controls
+                    .get(&(id, e.char_id as i16))
+                    .map(|c| handlers::player::control_label(*c))
+                    .unwrap_or("Unknown")
+                    .to_string(),
                 tags,
             }
         })
@@ -275,8 +288,9 @@ async fn top_legend(
         .ok()
         .flatten();
     let mut db = pools.db_pool.get().await.unwrap();
+    let controls = db::get_latest_controls(player_ids.clone(), &mut db).await.unwrap_or_default();
     let player_tags = db::get_tags_from_player_list(player_ids, &mut db).await.unwrap_or_default();
-    let mut response = build_rank_response(&entries, &legend_keys, &player_tags, offset, count);
+    let mut response = build_rank_response(&entries, &legend_keys, &player_tags, &controls, offset, count);
     response.last_update = last_update;
     Ok(Json(response))
 }
@@ -297,8 +311,9 @@ async fn top(
     let player_ids: HashSet<i64> = entries.iter().skip(offset).take(count)
         .filter_map(|e| e.player_id.parse::<i64>().ok()).collect();
     let mut db = pools.db_pool.get().await.unwrap();
+    let controls = db::get_latest_controls(player_ids.clone(), &mut db).await.unwrap_or_default();
     let player_tags = db::get_tags_from_player_list(player_ids, &mut db).await.unwrap_or_default();
-    let mut response = build_rank_response(&entries, &legend_keys, &player_tags, offset, count);
+    let mut response = build_rank_response(&entries, &legend_keys, &player_tags, &controls, offset, count);
     response.last_update = last_update;
     Ok(Json(response))
 }
@@ -325,8 +340,9 @@ async fn top_char(
     let player_ids: HashSet<i64> = entries.iter().skip(offset).take(count)
         .filter_map(|e| e.player_id.parse::<i64>().ok()).collect();
     let mut db = pools.db_pool.get().await.unwrap();
+    let controls = db::get_latest_controls(player_ids.clone(), &mut db).await.unwrap_or_default();
     let player_tags = db::get_tags_from_player_list(player_ids, &mut db).await.unwrap_or_default();
-    let mut response = build_rank_response(&entries, &legend_keys, &player_tags, offset, count);
+    let mut response = build_rank_response(&entries, &legend_keys, &player_tags, &controls, offset, count);
     response.last_update = last_update;
     Ok(Json(response))
 }
@@ -855,6 +871,81 @@ mod ingestion_health_tests {
     #[test]
     fn replay_pull_from_the_future_is_not_stale() {
         assert!(!replay_pull_is_stale(0, 1));
+    }
+}
+
+#[cfg(test)]
+mod rank_response_tests {
+    use super::build_rank_response;
+    use crate::responses::LeaderboardEntry;
+    use std::collections::{HashMap, HashSet};
+
+    fn entry(rank: i64, player_id: i64, char_id: i64) -> LeaderboardEntry {
+        LeaderboardEntry {
+            rank,
+            player_id: player_id.to_string(),
+            player_name: format!("player{player_id}"),
+            char_id,
+            rating: 1000,
+        }
+    }
+
+    #[test]
+    fn rank_response_maps_control_per_player_and_character() {
+        let entries = vec![entry(1, 10, 0), entry(2, 11, 0), entry(3, 10, 1), entry(4, 12, 0)];
+        let mut controls = HashMap::new();
+        controls.insert((10, 0), 1i16);
+        controls.insert((11, 0), 0i16);
+        controls.insert((10, 1), 0i16);
+        controls.insert((12, 0), 9i16);
+
+        let response = build_rank_response(
+            &entries,
+            &HashSet::new(),
+            &HashMap::new(),
+            &controls,
+            0,
+            100,
+        );
+
+        let labels: Vec<&str> = response.ranks.iter().map(|r| r.control.as_str()).collect();
+        assert_eq!(labels, ["Nexus", "Classic", "Classic", "Unknown"]);
+    }
+
+    #[test]
+    fn rank_response_without_stored_control_is_unknown() {
+        let entries = vec![entry(1, 10, 0)];
+
+        let response = build_rank_response(
+            &entries,
+            &HashSet::new(),
+            &HashMap::new(),
+            &HashMap::new(),
+            0,
+            100,
+        );
+
+        assert_eq!(response.ranks[0].control, "Unknown");
+    }
+
+    #[test]
+    fn rank_response_applies_offset_and_count_before_mapping_control() {
+        let entries = vec![entry(1, 10, 0), entry(2, 11, 0), entry(3, 12, 0)];
+        let mut controls = HashMap::new();
+        controls.insert((11, 0), 1i16);
+
+        let response = build_rank_response(
+            &entries,
+            &HashSet::new(),
+            &HashMap::new(),
+            &controls,
+            1,
+            1,
+        );
+
+        assert_eq!(response.ranks.len(), 1);
+        assert_eq!(response.ranks[0].id, 11);
+        assert_eq!(response.ranks[0].control, "Nexus");
     }
 }
 

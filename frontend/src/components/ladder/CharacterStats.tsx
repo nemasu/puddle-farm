@@ -6,13 +6,26 @@ import { Utils } from "../../utils/Utils";
 import { AppLink as Link } from "../AppLink";
 import { PlayerDateTime } from "../classic/PlayerFormatting";
 import { CharacterPortrait } from "./CharacterPortrait";
+import { RankWithControl } from "./ControlBadge";
 import styles from "./character-stats.module.css";
 import { LinkArrow } from "./LinkArrow";
 
-function Rating({ value, legend }: { value: number; legend?: boolean }) {
+function Rating({
+  value,
+  legend,
+  control,
+  language,
+}: {
+  value: number;
+  legend?: boolean;
+  control?: string;
+  language: Language;
+}) {
   return (
     <div className={styles.value}>
-      {Utils.displayRankIcon(value, "24px", legend)}
+      <RankWithControl control={control} language={language}>
+        {Utils.displayRankIcon(value, "24px", legend)}
+      </RankWithControl>
       <span>
         {Utils.convertRating(value)}{" "}
         <small>{value > 10000000 ? "DR" : "RP"}</small>
@@ -55,11 +68,20 @@ export function CharacterStats({
           )}
         </header>
         <b>{messages.currentRating}</b>
-        <Rating value={character.rating} legend={character.is_legend} />
+        <Rating
+          value={character.rating}
+          legend={character.is_legend}
+          control={character.control}
+          language={language}
+        />
         {peak.value > 0 && (
           <>
             <b>{messages.peakRating}</b>
-            <Rating value={peak.value} />
+            <Rating
+              value={peak.value}
+              control={peak.control}
+              language={language}
+            />
             <PlayerDateTime value={peak.timestamp} dateOnly />
           </>
         )}
@@ -94,7 +116,11 @@ export function CharacterStats({
                 )}
               </Link>
             </div>
-            <Rating value={opponent.value} />
+            <Rating
+              value={opponent.value}
+              control={opponent.control}
+              language={language}
+            />
           </div>
         </section>
       )}

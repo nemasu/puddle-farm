@@ -616,6 +616,10 @@ components:
           type: integer
           format: int32
           description: Player's top rank for the character
+        control:
+          type: string
+          enum: [Classic, Nexus, Unknown]
+          description: Control scheme the player used in their latest game with the character
         top_defeated:
           $ref: '#/components/schemas/TopDefeated'
         top_rating:
@@ -658,6 +662,10 @@ components:
         opponent_platform:
           type: string
           description: Opponent's platform (PS, XB, PC)
+        opponent_control:
+          type: string
+          enum: [Classic, Nexus, Unknown]
+          description: Control scheme the opponent used in the match
         opponent_id:
           type: integer
           format: int64
@@ -719,6 +727,10 @@ components:
         char_long:
           type: string
           description: Full name of the character
+        control:
+          type: string
+          enum: [Classic, Nexus, Unknown]
+          description: Control scheme used in the player's latest game with this character
         tags:
           type: array
           description: Player's tags (awards, titles, etc.)
@@ -1012,6 +1024,10 @@ components:
           type: number
           format: float
           description: Rating deviation of the defeated opponent
+        control:
+          type: string
+          enum: [Classic, Nexus, Unknown]
+          description: Control scheme the defeated opponent used
     TopRating:
       type: object
       properties:
@@ -1026,3 +1042,7 @@ components:
           type: number
           format: float
           description: Rating deviation at the time of top rating
+        control:
+          type: string
+          enum: [Classic, Nexus, Unknown]
+          description: Control scheme the player used in the top rating game

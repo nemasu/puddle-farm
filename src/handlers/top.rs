@@ -26,5 +26,6 @@ pub struct PlayerRankResponse {
     pub char_short: String,
     pub char_long: String,
     pub is_legend: bool,
+    pub control: String,
     pub tags: Vec<TagResponse>,
 }

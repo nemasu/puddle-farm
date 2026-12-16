@@ -138,6 +138,8 @@ export const ko = {
     collapseList: "접기",
     previousNames: "이전 이름",
     platform: "플랫폼",
+    classicControls: "클래식 컨트롤",
+    nexusControls: "넥서스 컨트롤",
     currentRating: "현재",
     peakRating: "최고",
     bestWinTitle: "최고 격파 상대",

@@ -765,10 +765,14 @@ async fn update_player_info(
             id: new_game.id_a,
             char_id: new_game.char_a,
             value: new_game.value_a,
+            control: new_game.control_a,
         })
         .on_conflict((player_ratings::id, player_ratings::char_id))
         .do_update()
-        .set(player_ratings::value.eq(new_game.value_a))
+        .set((
+            player_ratings::value.eq(new_game.value_a),
+            player_ratings::control.eq(new_game.control_a),
+        ))
         .execute(connection)
         .await
         .unwrap();
@@ -778,10 +782,14 @@ async fn update_player_info(
             id: new_game.id_b,
             char_id: new_game.char_b,
             value: new_game.value_b,
+            control: new_game.control_b,
         })
         .on_conflict((player_ratings::id, player_ratings::char_id))
         .do_update()
-        .set(player_ratings::value.eq(new_game.value_b))
+        .set((
+            player_ratings::value.eq(new_game.value_b),
+            player_ratings::control.eq(new_game.control_b),
+        ))
         .execute(connection)
         .await
         .unwrap();
@@ -940,6 +948,11 @@ async fn grab_games(
                 "player 1 platform",
                 r.player1.platform
             ),
+            control_a: field_or_skip!(
+                i16::try_from(r.player1_control_type),
+                "player 1 control type",
+                r.player1_control_type
+            ),
             id_b: field_or_skip!(r.player2.id.parse::<i64>(), "player 2 id", r.player2.id),
             name_b: r.player2.name.clone(),
             char_b: field_or_skip!(
@@ -951,6 +964,11 @@ async fn grab_games(
                 i16::try_from(r.player2.platform),
                 "player 2 platform",
                 r.player2.platform
+            ),
+            control_b: field_or_skip!(
+                i16::try_from(r.player2_control_type),
+                "player 2 control type",
+                r.player2_control_type
             ),
             winner: field_or_skip!(i16::try_from(r.winner), "winner", r.winner),
             game_floor: field_or_skip!(i16::try_from(r.floor), "floor", r.floor),
@@ -1006,6 +1024,105 @@ async fn grab_games(
         newest,
         oldest,
     })
+}
+
+#[cfg(test)]
+mod control_storage_tests {
+    use super::update_player_info;
+    use crate::models::Game;
+    use crate::schema::{player_ratings, players};
+    use diesel::prelude::*;
+    use diesel_async::{
+        pooled_connection::AsyncDieselConnectionManager, AsyncPgConnection, RunQueryDsl,
+    };
+    use std::collections::HashSet;
+
+    const PLAYER_A: i64 = 9_000_000_000_001;
+    const PLAYER_B: i64 = 9_000_000_000_002;
+
+    fn game(control_a: i16, control_b: i16, value_a: i64, value_b: i64) -> Game {
+        Game {
+            timestamp: chrono::NaiveDate::from_ymd_opt(2026, 12, 16)
+                .unwrap()
+                .and_hms_opt(12, 0, 0)
+                .unwrap(),
+            id_a: PLAYER_A,
+            name_a: "ControlTestA".to_string(),
+            char_a: 0,
+            platform_a: 3,
+            control_a,
+            id_b: PLAYER_B,
+            name_b: "ControlTestB".to_string(),
+            char_b: 1,
+            platform_b: 3,
+            control_b,
+            winner: 1,
+            game_floor: 10,
+            value_a,
+            value_b,
+            real_timestamp: None,
+        }
+    }
+
+    #[tokio::test]
+    #[ignore = "requires migrated disposable TEST_DATABASE_URL"]
+    async fn rating_control_follows_latest_game_and_is_read_back_per_character() {
+        let pool = bb8::Pool::builder()
+            .build(AsyncDieselConnectionManager::<AsyncPgConnection>::new(
+                std::env::var("TEST_DATABASE_URL").unwrap(),
+            ))
+            .await
+            .unwrap();
+        let mut db = pool.get().await.unwrap();
+
+        let cleanup = |ids: [i64; 2]| {
+            (
+                diesel::delete(player_ratings::table.filter(player_ratings::id.eq_any(ids))),
+                diesel::delete(players::table.filter(players::id.eq_any(ids))),
+            )
+        };
+        let (delete_ratings, delete_players) = cleanup([PLAYER_A, PLAYER_B]);
+        delete_ratings.execute(&mut db).await.unwrap();
+        delete_players.execute(&mut db).await.unwrap();
+
+        // First game: A plays Classic, B plays Nexus.
+        update_player_info(&mut db, &game(0, 1, 1000, 1010)).await.unwrap();
+        let ids: HashSet<i64> = [PLAYER_A, PLAYER_B].into_iter().collect();
+        let controls = crate::db::get_latest_controls(ids.clone(), &mut db)
+            .await
+            .unwrap();
+        assert_eq!(controls.get(&(PLAYER_A, 0)), Some(&0));
+        assert_eq!(controls.get(&(PLAYER_B, 1)), Some(&1));
+
+        // Second game: both switch control type, the stored value must follow.
+        update_player_info(&mut db, &game(1, 0, 1020, 1030)).await.unwrap();
+        let controls = crate::db::get_latest_controls(ids, &mut db).await.unwrap();
+        assert_eq!(controls.get(&(PLAYER_A, 0)), Some(&1));
+        assert_eq!(controls.get(&(PLAYER_B, 1)), Some(&0));
+
+        // Rating value is still updated alongside the control.
+        let value: i64 = player_ratings::table
+            .filter(
+                player_ratings::id
+                    .eq(PLAYER_A)
+                    .and(player_ratings::char_id.eq(0)),
+            )
+            .select(player_ratings::value)
+            .first(&mut db)
+            .await
+            .unwrap();
+        assert_eq!(value, 1020);
+
+        // A player we never stored has no entry.
+        let none = crate::db::get_latest_controls([PLAYER_B + 100].into_iter().collect(), &mut db)
+            .await
+            .unwrap();
+        assert!(none.is_empty());
+
+        let (delete_ratings, delete_players) = cleanup([PLAYER_A, PLAYER_B]);
+        delete_ratings.execute(&mut db).await.unwrap();
+        delete_players.execute(&mut db).await.unwrap();
+    }
 }
 
 #[cfg(test)]

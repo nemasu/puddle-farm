@@ -18,7 +18,10 @@ export interface PlayerResponsePlayer {
   top_defeated: TopDefeated;
   top_rating: TopRating;
   is_legend: boolean;
+  control?: ControlType; // Control scheme used in the character's latest game
 }
+
+export type ControlType = "Classic" | "Nexus" | "Unknown";
 
 export interface TopDefeated {
   timestamp: string;
@@ -27,12 +30,14 @@ export interface TopDefeated {
   char_short: string;
   value: number;
   deviation: number;
+  control?: ControlType; // Control scheme the defeated opponent used
 }
 
 export interface TopRating {
   timestamp: string;
   value: number;
   deviation: number;
+  control?: ControlType; // Control scheme used in the peak rating game
 }
 
 export interface PlayerGamesResponse {
@@ -52,6 +57,7 @@ export interface PlayerSet {
   floor: string;
   opponent_name: string;
   opponent_platform: string;
+  opponent_control?: ControlType;
   opponent_id: bigint;
   opponent_character: string;
   opponent_character_short: string;
@@ -77,6 +83,7 @@ export interface PlayerRankResponse {
   char_long: string; // Full name of the character
   tags: TagResponse[];
   is_legend: boolean;
+  control?: ControlType;
 }
 
 export interface SearchResponse {
