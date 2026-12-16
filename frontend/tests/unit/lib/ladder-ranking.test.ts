@@ -1,6 +1,6 @@
 import {
   characterLabel,
-  getCharacterArt,
+  getCharacter,
 } from "../../../src/lib/ladder-characters";
 import { filterLegend } from "../../../src/lib/ladder-ranking";
 import type { RankingEntry } from "../../../src/lib/rankings";
@@ -36,8 +36,8 @@ it("ignores unknown characters and uses the first character parameter", () => {
 it("uses exact character IDs for art and translated names with an unknown-character fallback", () => {
   expect(characterLabel("SO", "Sol", "ko")).toBe("솔");
   expect(characterLabel("JC", "Jack-O'", "en")).toBe("Jack-O");
-  expect(getCharacterArt("SO")?.art).toBe("sol");
-  expect(getCharacterArt("__proto__")).toBeUndefined();
+  expect(getCharacter("SO")?.art).toBe("sol");
+  expect(getCharacter("__proto__")).toBeUndefined();
   expect(characterLabel("XX", "New Character", "ko")).toBe("New Character");
   expect(characterLabel("XX", "", "en")).toBe("XX");
 });

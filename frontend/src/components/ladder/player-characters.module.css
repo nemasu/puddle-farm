@@ -1,0 +1,83 @@
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.roster .heading h2 {
+  margin: 0;
+}
+.all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 400 0.8125rem var(--body);
+  cursor: pointer;
+}
+.all:hover {
+  color: var(--ink);
+}
+.all[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-inline: -8px;
+}
+.card {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  align-content: center;
+  gap: 2px 8px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px 8px;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  text-decoration: none;
+}
+.card:hover,
+.card:focus-visible,
+.card[aria-current] {
+  background: var(--paper);
+}
+.card[aria-current] {
+  box-shadow: inset 3px 0 var(--red);
+}
+.name {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  font: 700 0.875rem / 1.3 var(--body);
+  overflow-wrap: anywhere;
+}
+.games {
+  grid-column: 2;
+  grid-row: 2;
+  color: var(--muted);
+  font: 400 0.8125rem / 1.3 var(--body);
+  white-space: nowrap;
+}
+.rating {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 700 0.875rem / 1.3 var(--body);
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+.portrait {
+  --portrait-size: 36px;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}

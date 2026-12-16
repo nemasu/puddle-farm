@@ -1,3 +1,4 @@
+import { characterImages } from "../../lib/character-images";
 import { getCharacterPortrait } from "../../lib/character-portraits";
 import styles from "./character-portrait.module.css";
 
@@ -18,7 +19,7 @@ export function CharacterPortrait({
     >
       {/* biome-ignore lint/performance/noImgElement: crops the existing transparent character art without an optimizer request. */}
       <img
-        src={`/ladder/characters/${portrait.art}.webp`}
+        src={characterImages[portrait.art].src}
         width={1600}
         height={1600}
         alt=""

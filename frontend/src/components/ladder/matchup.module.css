@@ -61,7 +61,7 @@
   width: max-content;
   min-width: 100%;
   font-size: 0.8rem;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .matrix th,
 .matrix td {

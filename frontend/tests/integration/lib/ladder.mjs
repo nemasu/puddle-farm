@@ -18,9 +18,10 @@ export async function checkLadderSsr({ read, state, baseURL }) {
   assert.ok(home.document.querySelector("main table").textContent.includes("1800"));
   assert.ok(!home.document.querySelector("main table").textContent.includes("10001800"), "rating offset must use the existing formatter");
   assert.ok(home.document.querySelector("main table").textContent.includes("솔"));
-  assert.ok(home.document.querySelector('img[src="/ladder/characters/sol.webp"]'));
+  const illustration = home.document.querySelector("main tbody tr:first-child img");
+  assert.ok(illustration);
   assert.ok(!home.document.querySelector("main table script"), "player names remain escaped text");
-  assert.equal((await fetch(`${baseURL}/ladder/characters/sol.webp`)).status, 200);
+  assert.equal((await fetch(new URL(illustration.getAttribute("src"), baseURL))).status, 200);
   const alias = await read("/legend", "Sol", "ggst-language=en; ggst-design=ladder");
   assert.equal(alias.document.querySelector('[data-site-design]').dataset.siteDesign, "ladder");
   assert.equal(alias.document.querySelector("main table").getAttribute("aria-label"), "Legend leaderboard");

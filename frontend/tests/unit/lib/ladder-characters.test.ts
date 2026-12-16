@@ -1,7 +1,4 @@
-import {
-  characterLabel,
-  getCharacterArt,
-} from "../../../src/lib/ladder-characters";
+import { characterLabel } from "../../../src/lib/ladder-characters";
 
 it.each([
   ["NA", "나고리유키", "名残雪"],
@@ -11,10 +8,10 @@ it.each([
   ["DI", "퀸 디지", "ディズィー"],
   ["BA", "바이켄", "梅喧"],
   ["JA", "잼", "紗夢"],
+  ["RG", "라그나", "ラグナ"],
 ])("uses official local names for %s", (short, korean, japanese) => {
   expect(characterLabel(short, "API name", "ko")).toBe(korean);
   expect(characterLabel(short, "API name", "ja")).toBe(japanese);
-  expect(getCharacterArt(short)?.art).toBeTruthy();
 });
 
 it("retains English names and falls back safely for unknown characters", () => {

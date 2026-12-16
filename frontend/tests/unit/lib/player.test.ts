@@ -1,8 +1,12 @@
 import type { PlayerResponse, PlayerSet } from "../../../src/interfaces/API";
 import {
+  activityRatings,
+  buildPlayerActivity,
   buildPlayerHistory,
+  groupActivityMatches,
   historyRequest,
   normalizePlayerId,
+  summarizeMatches,
 } from "../../../src/lib/player";
 
 describe("player route IDs", () => {
@@ -47,6 +51,74 @@ function match(rating: number, index: number): PlayerSet {
     opponent_is_legend: false,
   };
 }
+
+test("groups consecutive games and skips missing ratings when calculating changes", () => {
+  const history = [
+    match(120, 4),
+    { ...match(110, 3), result_win: false },
+    { ...match(0, 2), opponent_id: 3n },
+    match(90, 1),
+  ];
+  const { matches } = buildPlayerActivity({ history, tags: {} }, 130, {
+    count: 4,
+    offset: 0,
+  });
+  expect(matches.map((game) => game.ratingChange)).toEqual([10, 10, null, 20]);
+  expect(groupActivityMatches(matches)).toMatchObject([
+    { wins: 1, losses: 1, ratingChange: 20 },
+    { ratingChange: null },
+    { ratingChange: 20 },
+  ]);
+});
+
+test("keeps the full rating change across promotion", () => {
+  const { matches } = buildPlayerActivity(
+    { history: [match(45000, 1)], tags: {} },
+    10000005,
+    { count: 1, offset: 0 },
+  );
+  expect(matches[0].ratingChange).toBe(9955005);
+  expect(activityRatings(matches)).toEqual({
+    preVanq: [45000],
+    vanq: [10000005],
+  });
+});
+
+test("separates RP and DR in chronological order and skips missing ratings", () => {
+  const history = [10001510, 10001500, 0, 44990, 44960].map(match);
+  const { matches } = buildPlayerActivity({ history, tags: {} }, 10001515, {
+    count: history.length,
+    offset: 0,
+  });
+  expect(activityRatings(matches)).toEqual({
+    preVanq: [44960, 44990],
+    vanq: [10001500, 10001510, 10001515],
+  });
+});
+
+test("orders equally frequent opponents by wins and then name", () => {
+  const ky = match(100, 1);
+  const sol = {
+    ...ky,
+    opponent_character: "Sol",
+    opponent_character_short: "SO",
+  };
+  const may = {
+    ...ky,
+    opponent_character: "May",
+    opponent_character_short: "MA",
+  };
+  expect(
+    summarizeMatches([
+      may,
+      sol,
+      ky,
+      { ...may, result_win: false },
+      sol,
+      ky,
+    ]).map((row) => row.short),
+  ).toEqual(["KY", "SO", "MA"]);
+});
 
 describe("server history pagination and grouping", () => {
   test("honors custom counts and fetches one overlap only for later pages", () => {

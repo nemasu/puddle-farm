@@ -73,7 +73,7 @@
 .percent {
   font-size: 0.9rem;
   font-weight: 900;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .track {
   display: block;
@@ -141,7 +141,7 @@
 }
 .pickRow b {
   text-align: right;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .pickTrack {
   display: block;

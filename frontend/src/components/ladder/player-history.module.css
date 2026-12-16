@@ -1,63 +1,130 @@
+.history {
+  scroll-margin-top: 10rem;
+  container-type: inline-size;
+}
+@media (max-width: 560px) {
+  .history {
+    scroll-margin-top: 12px;
+  }
+}
 .heading {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-.heading > div {
-  min-width: 0;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
 }
 .heading .title {
   margin: 0;
 }
-.range {
-  margin: 5px 0 0;
+.gameRange {
   color: var(--muted);
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
-.pagination {
+.pagination,
+.pages,
+.pagination form,
+.pagination label {
   display: flex;
-  flex: none;
-  gap: 4px;
-}
-.pagination a,
-.pagination button {
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 36px;
-  padding: 4px 8px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink);
-  font: 700 0.75rem var(--body);
+  gap: 8px;
+}
+.pagination {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font: 700 0.875rem var(--body);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.heading + .pagination {
+  margin-block: 16px;
+}
+.pages {
+  gap: 2px;
+}
+.pages > *,
+.pagination button,
+.pagination input {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 6px;
   text-decoration: none;
+  font: inherit;
 }
-.pagination a:hover {
-  background: var(--paper);
-}
-.pagination button:disabled {
+.pages [aria-hidden] {
+  min-width: 20px;
   color: var(--muted);
-  opacity: 0.45;
 }
-.viewport {
-  max-height: 600px;
-  overflow: auto;
-  margin-right: -14px;
-  padding-right: 14px;
-  scrollbar-gutter: stable;
+.pages [aria-current] {
+  background: var(--red-fill);
+  color: white;
+}
+.pages :is([rel], [aria-disabled]) {
+  border: 1px solid var(--line);
+  font: 400 1.5rem / 1 system-ui;
+}
+.pages [aria-disabled] {
+  opacity: 0.4;
+}
+.pages a:hover {
+  background: var(--surface-muted);
+  color: var(--red-ink);
+}
+.pagination form {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.pagination input {
+  appearance: textfield;
+  width: 4rem;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: center;
+  border: 1px solid var(--line);
+}
+.pagination button {
+  padding-inline: 14px;
+  border: 0;
+  background: var(--ink);
+  color: var(--surface);
+  cursor: pointer;
+}
+.pagination button:hover {
+  background: var(--red-fill);
+  color: white;
+}
+@container (max-width: 580px) {
+  .pagination {
+    justify-content: center;
+  }
+  .pages {
+    width: 100%;
+    max-width: 400px;
+    justify-content: center;
+  }
+  .pages > * {
+    flex: 1;
+    max-width: 44px;
+    min-width: 0;
+    padding: 0;
+  }
+  .pages [aria-hidden] {
+    flex: 0.5;
+    min-width: 0;
+  }
 }
 .matches {
+  border-block: 1px solid var(--line);
   display: grid;
   grid-template-columns: minmax(0, 1fr) repeat(4, max-content);
   column-gap: 16px;
   padding: 0;
   margin: 0;
   list-style: none;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 /* Shared content-sized columns keep every series aligned, including long deltas. */
 .matches > li,
@@ -276,19 +343,6 @@
   white-space: nowrap;
 }
 @media (max-width: 600px) {
-  .pagination a,
-  .pagination button {
-    width: 36px;
-    padding: 4px;
-  }
-  .pagination .pageLabel {
-    display: none;
-  }
-  .viewport {
-    max-height: 520px;
-    margin-right: -8px;
-    padding-right: 8px;
-  }
   .matches {
     grid-template-columns: minmax(0, 1fr) repeat(3, max-content);
     column-gap: 10px;
@@ -340,4 +394,8 @@
   .game .change {
     font-size: 0.875rem;
   }
+}
+
+.footer {
+  margin-top: 16px;
 }

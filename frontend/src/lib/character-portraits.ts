@@ -1,4 +1,4 @@
-import { getCharacterArt } from "./ladder-characters";
+import { getCharacter } from "./ladder-characters";
 
 // Square crops matching the official Fan Kit previews, in the 1600px source art.
 // https://www.guiltygear.com/ggst/en/fankit/
@@ -41,8 +41,8 @@ const portraitCrops: Record<string, readonly [number, number, number]> = {
 };
 
 export function getCharacterPortrait(short: string) {
-  const art = getCharacterArt(short);
-  if (!art || !Object.hasOwn(portraitCrops, short)) return undefined;
+  const character = getCharacter(short);
+  if (!character || !Object.hasOwn(portraitCrops, short)) return undefined;
   const [x, y, size] = portraitCrops[short];
-  return { art: art.art, x, y, size };
+  return { art: character.art, x, y, size };
 }

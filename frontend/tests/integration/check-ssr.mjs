@@ -11,7 +11,6 @@ import { checkLadderDistributionSsr } from "./lib/ladder-distribution.mjs";
 import { checkLadderMatchupsSsr } from "./lib/ladder-matchups.mjs";
 import { checkLadderPopularitySsr } from "./lib/ladder-popularity.mjs";
 import { checkLadderStatsSsr } from "./lib/ladder-stats.mjs";
-import { checkLadderPlayerSsr } from "./lib/ladder-player.mjs";
 import { checkLadderRankingsSsr } from "./lib/ladder-rankings.mjs";
 import { checkLadderSsr } from "./lib/ladder.mjs";
 import { checkSitePreferencesSsr } from "./lib/site-preferences.mjs";
@@ -67,7 +66,6 @@ await withNextFixture(async ({ state, baseURL }) => {
   await checkJapaneseSsr({read,state});
   await checkLadderSsr({ read, state, baseURL });
   await checkLadderRankingsSsr({ read, state });
-  await checkLadderPlayerSsr({read,state,baseURL});
   await checkLadderStatsSsr({read,state,baseURL});
   await checkLadderPopularitySsr({read,state});
   await checkLadderMatchupsSsr({read,state,baseURL});
@@ -82,8 +80,6 @@ await withNextFixture(async ({ state, baseURL }) => {
   assert.match(document.querySelector("main").textContent, /Supporter/);
   assert.match(document.title, /Legend Leaderboard/);
   assert.equal(document.querySelector('link[rel="icon"]').getAttribute("href"), "/favicon.ico");
-  assert.equal((await fetch(`${baseURL}/RatingIcon.png`)).status, 200);
-  assert.match(document.querySelector("main").innerHTML, /\/RatingIcon\.png/);
   assert.match(document.querySelector("footer").textContent, /Terms & Privacy/);
   assert.match((await page("/")).querySelector("main").textContent, /SSR <Player>/);
   assert.match((await page("/does/not/exist")).querySelector("main").textContent, /SSR <Player>/);

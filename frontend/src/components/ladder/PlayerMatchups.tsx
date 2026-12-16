@@ -132,7 +132,7 @@ export function LadderPlayerMatchups({
           {table}
         </div>
         <div
-          className={`${styles.matchupView} ${styles.matchupTierList}`}
+          className={styles.matchupView}
           data-matchup-view="tierlist"
           hidden={loading || !rows.length || view !== "tierlist"}
         >

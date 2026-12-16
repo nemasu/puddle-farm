@@ -22,7 +22,7 @@ async function AvatarImage({
         width: "100%",
         height: "100%",
         objectFit: "contain",
-        transform: "scale(0.5)",
+        transform: "scale(var(--avatar-scale, 0.5))",
       }}
     />
   );

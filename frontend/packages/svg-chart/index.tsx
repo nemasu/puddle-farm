@@ -66,6 +66,7 @@ export function SvgLineChart({
   points,
   label,
   xAxis,
+  padding = { left: LEFT, right: RIGHT },
   formatY,
   tooltip,
   stepped = false,
@@ -77,6 +78,7 @@ export function SvgLineChart({
   points: readonly Point[];
   label: string;
   xAxis?: XAxis;
+  padding?: { left: number; right: number; bottom?: number };
   formatY: (value: number) => string;
   tooltip: (point: Point) => ReactNode;
   stepped?: boolean;
@@ -99,8 +101,9 @@ export function SvgLineChart({
     return () => observer.disconnect();
   }, [hasPoints]);
 
-  const plotWidth = Math.max(1, width - LEFT - RIGHT);
-  const plotHeight = Math.max(1, height - TOP - BOTTOM);
+  const { left, right } = padding;
+  const plotWidth = Math.max(1, width - left - right);
+  const plotHeight = Math.max(1, height - TOP - (padding.bottom ?? BOTTOM));
   const start = points[0]?.x ?? 0;
   const end = points.at(-1)?.x ?? start;
   const span = end - start;
@@ -116,7 +119,7 @@ export function SvgLineChart({
       high = Math.max(high, reference.value);
     }
     const { minimum, maximum, ticks } = linearAxis(low, high);
-    const x = (value: number) => LEFT + plotWidth * (span ? (value - start) / span : 0.5);
+    const x = (value: number) => left + plotWidth * (span ? (value - start) / span : 0.5);
     const y = (value: number) =>
       TOP + plotHeight * ((maximum - value) / (maximum - minimum));
     const line = points.map((point, index) => {
@@ -132,7 +135,7 @@ export function SvgLineChart({
       baseline: y(Math.min(maximum, Math.max(minimum, 0))),
       ticks,
     };
-  }, [points, plotWidth, plotHeight, referenceLines, span, start, stepped]);
+  }, [points, plotWidth, plotHeight, referenceLines, span, start, stepped, left]);
 
   const tickLimit = Math.min(8, Math.max(2, Math.floor(plotWidth / 90) + 1));
   const ticks = useMemo(() => xAxis?.(start, end, tickLimit) ?? [], [xAxis, start, end, tickLimit]);
@@ -180,8 +183,8 @@ export function SvgLineChart({
             const y = plot.y(value);
             return (
               <g key={value}>
-                <line className={styles.grid} x1={LEFT} x2={width - RIGHT} y1={y} y2={y} />
-                <text x={LEFT - 8} y={y + 4} textAnchor="end">{formatY(value)}</text>
+                <line className={styles.grid} x1={left} x2={width - right} y1={y} y2={y} />
+                <text x={left - 8} y={y + 4} textAnchor="end">{formatY(value)}</text>
               </g>
             );
           })}
@@ -221,8 +224,8 @@ export function SvgLineChart({
           <line
             key={`${value}:${label}`}
             data-reference-line=""
-            x1={LEFT}
-            x2={width - RIGHT}
+            x1={left}
+            x2={width - right}
             y1={plot.y(value)}
             y2={plot.y(value)}
             stroke={color}
@@ -242,7 +245,7 @@ export function SvgLineChart({
           ))}
         {point && <circle className={styles.point} cx={pointX} cy={pointY} r={4} />}
         <rect
-          x={LEFT}
+          x={left}
           y={TOP}
           width={plotWidth}
           height={plotHeight}
