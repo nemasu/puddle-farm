@@ -13,6 +13,10 @@ export async function checkLadderAboutSsr({read,state}) {
   assert.ok(document.querySelector('header a[href="/about"][aria-current=page]'));
   assert.ok(document.querySelector('main').textContent.includes(language==='ko'?'1분에 한 번':'once per minute'));
   assert.ok(document.querySelector('main a[href="/distribution"]'));
+  const credits = document.querySelector(".credits-list");
+  assert.match(credits.textContent, /woomochin/);
+  assert.equal(credits.querySelector('a[href="https://github.com/Poldraunic"]').textContent, "Poldraunic");
+  assert.equal(credits.querySelector('a[href="https://github.com/tkitsunai"]').textContent, "tkitsunai");
  }
  state.mode='failure';
  try {const {document}=await read('/about','Sol','ggst-language=ko; ggst-design=ladder');assert.ok(document.querySelector('main [role=alert]'));assert.ok(document.querySelector('#rank-guide-title'));}

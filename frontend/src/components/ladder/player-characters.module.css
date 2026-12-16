@@ -81,3 +81,8 @@
   grid-column: 1;
   grid-row: 1 / span 2;
 }
+@media (scripting: none) {
+  .all {
+    display: none;
+  }
+}

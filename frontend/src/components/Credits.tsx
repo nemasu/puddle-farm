@@ -13,6 +13,11 @@ export function Credits({ language }: { language: Language }) {
         <strong>{messages.ladderDesign}:</strong> {messages.ladderDesigner}
       </li>
       <li>
+        <strong>{messages.frontendContributions}:</strong>{" "}
+        <a href="https://github.com/Poldraunic">Poldraunic</a>,{" "}
+        <a href="https://github.com/tkitsunai">tkitsunai</a>
+      </li>
+      <li>
         <strong>{messages.development}:</strong>{" "}
         {language === "en" ? (
           <>

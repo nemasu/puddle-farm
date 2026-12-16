@@ -56,7 +56,7 @@ export function LadderPlayerHistory({
 }: {
   data: PlayerActivity | null;
   language: Language;
-  children: ReactNode;
+  children?: ReactNode;
   title: ReactNode;
   controls: ReactNode;
   backHref?: string;

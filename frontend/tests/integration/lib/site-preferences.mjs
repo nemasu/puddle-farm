@@ -178,6 +178,7 @@ export async function checkLadderThemeBrowser({ call, evaluate, navigate, waitFo
     await waitFor(chartHasThresholdColor(104, 32, 160));
     const [lightSeries, lightSwatch] = await evaluate(ratingChartColors);
     assert.equal(lightSeries, lightSwatch);
+    await navigate(`${baseURL}/player/9007199254740993/SO/2/0`);
     assert.equal(await evaluate(deltaColor), "rgb(8, 127, 35)");
 
     await setDesign("classic");

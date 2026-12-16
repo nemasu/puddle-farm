@@ -11,6 +11,7 @@ import { checkLadderDistributionSsr } from "./lib/ladder-distribution.mjs";
 import { checkLadderMatchupsSsr } from "./lib/ladder-matchups.mjs";
 import { checkLadderPopularitySsr } from "./lib/ladder-popularity.mjs";
 import { checkLadderStatsSsr } from "./lib/ladder-stats.mjs";
+import { checkLadderPlayerSsr } from "./lib/ladder-player.mjs";
 import { checkLadderRankingsSsr } from "./lib/ladder-rankings.mjs";
 import { checkLadderSsr } from "./lib/ladder.mjs";
 import { checkSitePreferencesSsr } from "./lib/site-preferences.mjs";
@@ -66,6 +67,7 @@ await withNextFixture(async ({ state, baseURL }) => {
   await checkJapaneseSsr({read,state});
   await checkLadderSsr({ read, state, baseURL });
   await checkLadderRankingsSsr({ read, state });
+  await checkLadderPlayerSsr({ read, state, baseURL });
   await checkLadderStatsSsr({read,state,baseURL});
   await checkLadderPopularitySsr({read,state});
   await checkLadderMatchupsSsr({read,state,baseURL});

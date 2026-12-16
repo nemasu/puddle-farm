@@ -112,6 +112,21 @@ export function appendActivity(
     `${match.timestamp}-${match.opponent_id}-${match.opponent_character_short}`;
   const seen = new Set(current.matches.map(key));
   const added = next.matches.filter((match) => !seen.has(key(match)));
+  const firstRated = added.findIndex((match) => match.own_rating_value);
+  if (firstRated >= 0 && added[firstRated].ratingChange === null) {
+    const previous = current.matches.findLast(
+      (match) => match.own_rating_value,
+    );
+    if (previous) {
+      const match = added[firstRated];
+      added[firstRated] = {
+        ...match,
+        ratingChange: Number(
+          (previous.own_rating_value - match.own_rating_value).toFixed(2),
+        ),
+      };
+    }
+  }
   return {
     ...next,
     matches: current.matches.concat(added),

@@ -389,7 +389,8 @@ export const en = {
     contactText:
       "Join the Puddle Farm Discord to share feedback or ask a question.",
     credits: "Credits",
-    ladderDesign: "Ladder design",
+    ladderDesign: "Original Ladder design",
+    frontendContributions: "Frontend UI contributions",
     ladderDesigner: "woomochin on Discord",
     development: "Development",
     contributors: "All of the contributors on",

@@ -1,6 +1,7 @@
 import type { PlayerResponse, PlayerSet } from "../../../src/interfaces/API";
 import {
   activityRatings,
+  appendActivity,
   buildPlayerActivity,
   buildPlayerHistory,
   groupActivityMatches,
@@ -69,6 +70,23 @@ test("groups consecutive games and skips missing ratings when calculating change
     { ratingChange: null },
     { ratingChange: 20 },
   ]);
+});
+
+test("keeps a rating change when an unrated game falls at the load-more boundary", () => {
+  const history = [match(120, 3), match(0, 2), match(100, 1)];
+  const first = buildPlayerActivity({ history, tags: {} }, 130, {
+    count: 2,
+    offset: 0,
+  });
+  const next = buildPlayerActivity(
+    { history: history.slice(1), tags: {} },
+    130,
+    { count: 2, offset: first.nextOffset },
+  );
+
+  expect(
+    appendActivity(first, next).matches.map((game) => game.ratingChange),
+  ).toEqual([10, null, 20]);
 });
 
 test("keeps the full rating change across promotion", () => {

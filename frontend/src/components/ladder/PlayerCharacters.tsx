@@ -108,6 +108,18 @@ export function PlayerCharacters({
       >
         {(expanded ? sorted : preview).map(card)}
       </nav>
+      {ratings.length > previewSize && (
+        <noscript>
+          <details>
+            <summary>
+              {messages.allCharacters} {ratings.length}
+            </summary>
+            <nav className={styles.cards} aria-label={messages.characters}>
+              {sorted.filter((row) => !preview.includes(row)).map(card)}
+            </nav>
+          </details>
+        </noscript>
+      )}
     </section>
   );
 }

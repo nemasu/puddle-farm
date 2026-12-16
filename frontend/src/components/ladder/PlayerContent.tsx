@@ -31,15 +31,17 @@ import styles from "./player.module.css";
 
 const platformNames: Record<string, string> = { PS: "PlayStation", XB: "Xbox" };
 
-function ProfileMetadata({
+async function ProfileMetadata({
   player,
-  aliases,
   language,
 }: {
   player: PlayerResponse;
-  aliases: string[];
   language: Language;
 }) {
+  const aliases =
+    (await optionalJson<string[]>(`/alias/${player.id}`))?.filter(
+      (name) => name !== player.name,
+    ) ?? [];
   const badges = [];
   if (player.status && player.status !== "Public") {
     badges.push({ id: "status", label: player.status });
@@ -138,12 +140,10 @@ export async function LadderPlayerContent({
   requestedPage?: string;
 }) {
   const messages = getMessages(language).player;
-  const [history, aliases] = await Promise.all([
+  const history =
     selected && view === "overview"
-      ? getPlayerActivity(player.id, selected, pagination)
-      : null,
-    optionalJson<string[]>(`/alias/${player.id}`),
-  ]);
+      ? await getPlayerActivity(player.id, selected, pagination)
+      : null;
   const character = selected?.char_short;
   const selectedCharacter = character ? getCharacter(character) : null;
   const totalGames = player.ratings.reduce(
@@ -334,12 +334,13 @@ export async function LadderPlayerContent({
             </div>
           </div>
         </section>
-        <ProfileMetadata
-          key={player.id}
-          player={player}
-          aliases={(aliases ?? []).filter((name) => name !== player.name)}
-          language={language}
-        />
+        <Suspense fallback={null}>
+          <ProfileMetadata
+            key={player.id}
+            player={player}
+            language={language}
+          />
+        </Suspense>
       </header>
       <div className={styles.content} id="player-content">
         {content}

@@ -219,7 +219,7 @@ export function PlayerActivityContent({
               className={styles.switchRating}
               onClick={() => setShowPreVanq(!showPreVanq)}
             >
-              {showPreVanq ? "Show Vanq" : "Show Pre-Vanq"}
+              {showPreVanq ? messages.showHistory : messages.showPreHistory}
             </button>
           )}
         </section>
