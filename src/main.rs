@@ -216,7 +216,7 @@ fn build_rank_response(
     entries: &[responses::LeaderboardEntry],
     legend_keys: &HashSet<(i64, i64)>,
     player_tags: &HashMap<i64, Vec<(String, String)>>,
-    controls: &HashMap<(i64, i16), i16>,
+    controls: &HashMap<(i64, i16), Option<i16>>,
     offset: usize,
     count: usize,
 ) -> handlers::top::RankResponse {
@@ -243,7 +243,9 @@ fn build_rank_response(
                 is_legend: legend_keys.contains(&(id, e.char_id)),
                 control: controls
                     .get(&(id, e.char_id as i16))
-                    .map(|c| handlers::player::control_label(*c))
+                    .copied()
+                    .flatten()
+                    .map(|control| handlers::player::control_label(Some(control)))
                     .unwrap_or("Unknown")
                     .to_string(),
                 tags,
@@ -894,10 +896,10 @@ mod rank_response_tests {
     fn rank_response_maps_control_per_player_and_character() {
         let entries = vec![entry(1, 10, 0), entry(2, 11, 0), entry(3, 10, 1), entry(4, 12, 0)];
         let mut controls = HashMap::new();
-        controls.insert((10, 0), 1i16);
-        controls.insert((11, 0), 0i16);
-        controls.insert((10, 1), 0i16);
-        controls.insert((12, 0), 9i16);
+        controls.insert((10, 0), Some(1i16));
+        controls.insert((11, 0), Some(0i16));
+        controls.insert((10, 1), Some(0i16));
+        controls.insert((12, 0), Some(9i16));
 
         let response = build_rank_response(
             &entries,
@@ -914,25 +916,28 @@ mod rank_response_tests {
 
     #[test]
     fn rank_response_without_stored_control_is_unknown() {
-        let entries = vec![entry(1, 10, 0)];
+        let entries = vec![entry(1, 10, 0), entry(2, 11, 0)];
+        let mut controls = HashMap::new();
+        controls.insert((10, 0), None);
 
         let response = build_rank_response(
             &entries,
             &HashSet::new(),
             &HashMap::new(),
-            &HashMap::new(),
+            &controls,
             0,
             100,
         );
 
         assert_eq!(response.ranks[0].control, "Unknown");
+        assert_eq!(response.ranks[1].control, "Unknown");
     }
 
     #[test]
     fn rank_response_applies_offset_and_count_before_mapping_control() {
         let entries = vec![entry(1, 10, 0), entry(2, 11, 0), entry(3, 12, 0)];
         let mut controls = HashMap::new();
-        controls.insert((11, 0), 1i16);
+        controls.insert((11, 0), Some(1i16));
 
         let response = build_rank_response(
             &entries,

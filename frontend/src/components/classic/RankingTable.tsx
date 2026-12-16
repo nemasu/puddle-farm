@@ -14,6 +14,7 @@ import type { RankingEntry } from "../../lib/rankings";
 import { getRequestPresentation } from "../../lib/server/site-preferences";
 import { Utils } from "../../utils/Utils";
 import { AppLink as Link } from "../AppLink";
+import { RankWithControl } from "../ladder/ControlBadge";
 import { Tag } from "../Tag";
 import { LinkButton } from "./LinkButton";
 
@@ -89,11 +90,13 @@ export async function RankingTable({
                     gap: "8px",
                   }}
                 >
-                  {Utils.displayRankIcon(
-                    player.rating,
-                    "32px",
-                    legend || player.is_legend,
-                  )}
+                  <RankWithControl control={player.control} language={language}>
+                    {Utils.displayRankIcon(
+                      player.rating,
+                      "32px",
+                      legend || player.is_legend,
+                    )}
+                  </RankWithControl>
                   <Box component="span" title={String(player.rating)}>
                     {Utils.displayRating(player.rating)}
                   </Box>

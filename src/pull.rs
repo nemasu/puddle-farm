@@ -15,6 +15,19 @@ use crate::models::*;
 
 use diesel_async::scoped_futures::ScopedFutureExt;
 
+fn control_type_for_replay(timestamp: NaiveDateTime, control_type: i64) -> Option<i16> {
+    let nexus_release_date = chrono::NaiveDate::from_ymd_opt(2026, 12, 11).unwrap();
+    if timestamp.date() < nexus_release_date {
+        return Some(0);
+    }
+
+    match control_type {
+        0 => Some(0),
+        1 => Some(1),
+        _ => None,
+    }
+}
+
 #[derive(Debug)]
 enum ReplayPullError {
     Transient(String),
@@ -948,11 +961,7 @@ async fn grab_games(
                 "player 1 platform",
                 r.player1.platform
             ),
-            control_a: field_or_skip!(
-                i16::try_from(r.player1_control_type),
-                "player 1 control type",
-                r.player1_control_type
-            ),
+            control_a: control_type_for_replay(game_timestamp, r.player1_control_type),
             id_b: field_or_skip!(r.player2.id.parse::<i64>(), "player 2 id", r.player2.id),
             name_b: r.player2.name.clone(),
             char_b: field_or_skip!(
@@ -965,11 +974,7 @@ async fn grab_games(
                 "player 2 platform",
                 r.player2.platform
             ),
-            control_b: field_or_skip!(
-                i16::try_from(r.player2_control_type),
-                "player 2 control type",
-                r.player2_control_type
-            ),
+            control_b: control_type_for_replay(game_timestamp, r.player2_control_type),
             winner: field_or_skip!(i16::try_from(r.winner), "winner", r.winner),
             game_floor: field_or_skip!(i16::try_from(r.floor), "floor", r.floor),
             value_a: r.player1.rating,
@@ -1027,6 +1032,33 @@ async fn grab_games(
 }
 
 #[cfg(test)]
+mod control_type_tests {
+    use super::control_type_for_replay;
+    use chrono::NaiveDate;
+
+    fn timestamp(year: i32, month: u32, day: u32) -> chrono::NaiveDateTime {
+        NaiveDate::from_ymd_opt(year, month, day)
+            .unwrap()
+            .and_hms_opt(12, 0, 0)
+            .unwrap()
+    }
+
+    #[test]
+    fn replays_before_nexus_release_are_classic() {
+        assert_eq!(control_type_for_replay(timestamp(2026, 12, 10), 1), Some(0));
+    }
+
+    #[test]
+    fn release_day_uses_reported_known_type_and_nulls_unknown_values() {
+        let release_day = timestamp(2026, 12, 11);
+        assert_eq!(control_type_for_replay(release_day, 0), Some(0));
+        assert_eq!(control_type_for_replay(release_day, 1), Some(1));
+        assert_eq!(control_type_for_replay(release_day, 2), None);
+        assert_eq!(control_type_for_replay(release_day, -1), None);
+    }
+}
+
+#[cfg(test)]
 mod control_storage_tests {
     use super::update_player_info;
     use crate::models::Game;
@@ -1050,12 +1082,12 @@ mod control_storage_tests {
             name_a: "ControlTestA".to_string(),
             char_a: 0,
             platform_a: 3,
-            control_a,
+            control_a: Some(control_a),
             id_b: PLAYER_B,
             name_b: "ControlTestB".to_string(),
             char_b: 1,
             platform_b: 3,
-            control_b,
+            control_b: Some(control_b),
             winner: 1,
             game_floor: 10,
             value_a,
@@ -1091,14 +1123,14 @@ mod control_storage_tests {
         let controls = crate::db::get_latest_controls(ids.clone(), &mut db)
             .await
             .unwrap();
-        assert_eq!(controls.get(&(PLAYER_A, 0)), Some(&0));
-        assert_eq!(controls.get(&(PLAYER_B, 1)), Some(&1));
+        assert_eq!(controls.get(&(PLAYER_A, 0)), Some(&Some(0)));
+        assert_eq!(controls.get(&(PLAYER_B, 1)), Some(&Some(1)));
 
         // Second game: both switch control type, the stored value must follow.
         update_player_info(&mut db, &game(1, 0, 1020, 1030)).await.unwrap();
         let controls = crate::db::get_latest_controls(ids, &mut db).await.unwrap();
-        assert_eq!(controls.get(&(PLAYER_A, 0)), Some(&1));
-        assert_eq!(controls.get(&(PLAYER_B, 1)), Some(&0));
+        assert_eq!(controls.get(&(PLAYER_A, 0)), Some(&Some(1)));
+        assert_eq!(controls.get(&(PLAYER_B, 1)), Some(&Some(0)));
 
         // Rating value is still updated alongside the control.
         let value: i64 = player_ratings::table

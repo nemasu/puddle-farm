@@ -18,6 +18,7 @@ import { getPlayerHistory } from "../../lib/server/player";
 import type { Language } from "../../lib/site-preferences";
 import { Utils } from "../../utils/Utils";
 import { AppLink as Link } from "../AppLink";
+import { RankWithControl } from "../ladder/ControlBadge";
 import { Tag } from "../Tag";
 import { HistoryDisclosure } from "./HistoryDisclosure";
 import { LinkButton } from "./LinkButton";
@@ -122,6 +123,7 @@ function HistoryGroup({
   language?: Language;
 }) {
   const oldest = group.matches[group.matches.length - 1];
+  const newest = group.matches[0];
   const summary = card ? (
     <>
       <Opponent group={group} tags={tags} />
@@ -158,11 +160,16 @@ function HistoryGroup({
           </Link>
         </Typography>
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-          {Utils.displayRankIcon(
-            oldest.opponent_rating_value,
-            "20px",
-            oldest.opponent_is_legend,
-          )}
+          <RankWithControl
+            control={newest.opponent_control}
+            language={language}
+          >
+            {Utils.displayRankIcon(
+              oldest.opponent_rating_value,
+              "20px",
+              oldest.opponent_is_legend,
+            )}
+          </RankWithControl>
           {Utils.displayRating(oldest.opponent_rating_value)}
         </Box>
         <PlayerRatingChange change={group.ratingChange} />
@@ -200,11 +207,16 @@ function HistoryGroup({
             alignItems: "flex-end",
           }}
         >
-          {Utils.displayRankIcon(
-            oldest.opponent_rating_value,
-            "32px",
-            oldest.opponent_is_legend,
-          )}
+          <RankWithControl
+            control={newest.opponent_control}
+            language={language}
+          >
+            {Utils.displayRankIcon(
+              oldest.opponent_rating_value,
+              "32px",
+              oldest.opponent_is_legend,
+            )}
+          </RankWithControl>
           {Utils.displayRating(oldest.opponent_rating_value)}
         </Box>
       </TableCell>

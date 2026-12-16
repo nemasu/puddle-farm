@@ -16,6 +16,7 @@ import {
 } from "../../lib/server/player";
 import type { Language } from "../../lib/site-preferences";
 import { Utils } from "../../utils/Utils";
+import { RankWithControl } from "../ladder/ControlBadge";
 import Matchup from "../PlayerMatchup";
 import RatingChart from "../RatingChart";
 import { Tag } from "../Tag";
@@ -229,12 +230,15 @@ export function PlayerContent({
                 ))}
               </Box>
             )}
-            {selected &&
-              Utils.displayRankIcon(
-                selected.rating,
-                "64px",
-                selected.is_legend,
-              )}
+            {selected && (
+              <RankWithControl control={selected.control} language={language}>
+                {Utils.displayRankIcon(
+                  selected.rating,
+                  "64px",
+                  selected.is_legend,
+                )}
+              </RankWithControl>
+            )}
             <Typography
               component="h1"
               variant="playerName"
@@ -402,11 +406,16 @@ export function PlayerContent({
                         )
                       : rating.character}{" "}
                     {Utils.displayRating(rating.rating)}{" "}
-                    {Utils.displayRankIcon(
-                      rating.rating,
-                      "32px",
-                      rating.is_legend,
-                    )}
+                    <RankWithControl
+                      control={rating.control}
+                      language={language}
+                    >
+                      {Utils.displayRankIcon(
+                        rating.rating,
+                        "32px",
+                        rating.is_legend,
+                      )}
+                    </RankWithControl>
                     <br />({rating.match_count} {messages.games})
                   </Box>
                 </LinkButton>

@@ -34,10 +34,10 @@ struct PlayerResponsePlayer {
     control: String,
 }
 
-pub fn control_label(control: i16) -> &'static str {
+pub fn control_label(control: Option<i16>) -> &'static str {
     match control {
-        0 => "Classic",
-        1 => "Nexus",
+        Some(0) => "Classic",
+        Some(1) => "Nexus",
         _ => "Unknown",
     }
 }
@@ -248,15 +248,21 @@ use super::*;
 
     #[test]
     fn control_label_maps_known_and_unknown_values() {
-        assert_eq!(control_label(0), "Classic");
-        assert_eq!(control_label(1), "Nexus");
-        assert_eq!(control_label(2), "Unknown");
-        assert_eq!(control_label(-1), "Unknown");
+        assert_eq!(control_label(Some(0)), "Classic");
+        assert_eq!(control_label(Some(1)), "Nexus");
+        assert_eq!(control_label(Some(2)), "Unknown");
+        assert_eq!(control_label(Some(-1)), "Unknown");
+        assert_eq!(control_label(None), "Unknown");
     }
 
     #[tokio::test]
     async fn get_player_control_comes_from_rating_row() {
-        for (stored, expected) in [(0, "Classic"), (1, "Nexus"), (7, "Unknown")] {
+        for (stored, expected) in [
+            (Some(0), "Classic"),
+            (Some(1), "Nexus"),
+            (Some(7), "Unknown"),
+            (None, "Unknown"),
+        ] {
             let (mut player_char, match_counts, top_chars, top_defeated, top_rating, top_global, tags) =
                 get_test_player_data();
 
@@ -366,7 +372,7 @@ use super::*;
                 char_id: 0,
                 value: 1000,
                 id: 1,
-                control: 0,
+                control: Some(0),
             },
         )];
         let mut match_counts = HashMap::new();

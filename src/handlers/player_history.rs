@@ -167,11 +167,7 @@ pub async fn handle_get_player_history(
                 3 => "PC",
                 _ => "??",
             },
-            opponent_control: match opponent_control {
-                0 => "Classic",
-                1 => "Nexus",
-                _ => "Unknown",
-            },
+            opponent_control: crate::handlers::player::control_label(opponent_control),
             opponent_id: opponent_id,
             opponent_character,
             opponent_character_short,
@@ -302,8 +298,8 @@ mod tests {
     async fn get_player_history_control_type() {
 
       let (mut games, player_tags) = get_test_player_history_data();
-      games[0].control_a = 1;
-      games[0].control_b = 0;
+      games[0].control_a = Some(1);
+      games[0].control_b = Some(0);
 
       let as_a = handle_get_player_history(1, games, player_tags, HashSet::new())
       .await
@@ -311,14 +307,14 @@ mod tests {
       assert_eq!(as_a.history[0].opponent_control, "Classic");
 
       let (mut games, player_tags) = get_test_player_history_data();
-      games[0].control_a = 1;
+      games[0].control_a = Some(1);
       let as_b = handle_get_player_history(2, games, player_tags, HashSet::new())
       .await
       .unwrap();
       assert_eq!(as_b.history[0].opponent_control, "Nexus");
 
       let (mut games, player_tags) = get_test_player_history_data();
-      games[0].control_b = 7;
+      games[0].control_b = Some(7);
       let unknown = handle_get_player_history(1, games, player_tags, HashSet::new())
       .await
       .unwrap();
@@ -374,8 +370,8 @@ mod tests {
           name_b: "Test2".to_string(),
           platform_a: 1,
           platform_b: 1,
-          control_a: 0,
-          control_b: 0,
+          control_a: Some(0),
+          control_b: Some(0),
           char_a: 0,
           char_b: 0,
           value_a: 1000,
@@ -392,8 +388,8 @@ mod tests {
           name_b: "Test2".to_string(),
           platform_a: 1,
           platform_b: 1,
-          control_a: 0,
-          control_b: 0,
+          control_a: Some(0),
+          control_b: Some(0),
           char_a: 0,
           char_b: 0,
           value_a: 1500,

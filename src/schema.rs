@@ -8,12 +8,12 @@ diesel::table! {
         name_a -> Text,
         char_a -> Int2,
         platform_a -> Int2,
-        control_a -> Int2,
+        control_a -> Nullable<Int2>,
         id_b -> Int8,
         name_b -> Text,
         char_b -> Int2,
         platform_b -> Int2,
-        control_b -> Int2,
+        control_b -> Nullable<Int2>,
         winner -> Int2,
         game_floor -> Int2,
         value_a -> Int8,
@@ -60,7 +60,7 @@ diesel::table! {
         id -> Int8,
         char_id -> Int2,
         value -> Int8,
-        control -> Int2,
+        control -> Nullable<Int2>,
     }
 }
 

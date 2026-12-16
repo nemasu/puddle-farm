@@ -83,7 +83,7 @@ async fn get_top_defeated(
         String,
         i16,
         i64,
-        i16,
+        Option<i16>,
     )>,
     String,
 > {
@@ -132,7 +132,7 @@ async fn get_top_defeated(
             String,
             i16,
             i64,
-            i16,
+            Option<i16>,
         )>(db)
         .await
     {
@@ -145,7 +145,7 @@ async fn get_top_rating(
     id: i64,
     char_id: i16,
     db: &mut crate::Connection<'_>,
-) -> Result<Vec<(chrono::NaiveDateTime, i64, i16)>, String> {
+) -> Result<Vec<(chrono::NaiveDateTime, i64, Option<i16>)>, String> {
     match schema::games::table
         .select((
             schema::games::timestamp,
@@ -177,7 +177,7 @@ async fn get_top_rating(
         //TODO use this instead when positional_order_by + limit is released
         //.positional_order_by(OrderColumn::from(6).desc())
         //.limit(1)
-        .load::<(chrono::NaiveDateTime, i64, i16)>(db)
+        .load::<(chrono::NaiveDateTime, i64, Option<i16>)>(db)
         .await
     {
         Ok(top_rating) => Ok(top_rating),
@@ -190,7 +190,7 @@ async fn get_top_rating(
 pub async fn get_latest_controls(
     ids: HashSet<i64>,
     db: &mut crate::Connection<'_>,
-) -> Result<HashMap<(i64, i16), i16>, String> {
+) -> Result<HashMap<(i64, i16), Option<i16>>, String> {
     if ids.is_empty() {
         return Ok(HashMap::new());
     }
@@ -202,7 +202,7 @@ pub async fn get_latest_controls(
             schema::player_ratings::char_id,
             schema::player_ratings::control,
         ))
-        .load::<(i64, i16, i16)>(db)
+        .load::<(i64, i16, Option<i16>)>(db)
         .await
         .map_err(|_| "Control types not found".to_string())?;
 
@@ -300,7 +300,7 @@ pub async fn get_player_response_data(
             String,
             i16,
             i64,
-            i16,
+            Option<i16>,
         )> = match get_top_defeated(id, rating.char_id, db).await {
             Ok(res) => res,
             Err(e) => return Err(e),
@@ -325,15 +325,13 @@ pub async fn get_player_response_data(
                         .0
                         .to_string(),
                     value: top_defeated_res[highest_index].4,
-                    control: crate::handlers::player::control_label(
-                        top_defeated_res[highest_index].5,
-                    )
+                    control: crate::handlers::player::control_label(top_defeated_res[highest_index].5)
                     .to_string(),
                 },
             );
         }
 
-        let top_rating_res: Vec<(chrono::NaiveDateTime, i64, i16)> =
+        let top_rating_res: Vec<(chrono::NaiveDateTime, i64, Option<i16>)> =
             match get_top_rating(id, rating.char_id, db).await {
                 Ok(res) => res,
                 Err(e) => return Err(e),
@@ -353,9 +351,7 @@ pub async fn get_player_response_data(
                 crate::handlers::player::TopRating {
                     timestamp: top_rating_res[highest_index].0.to_string(),
                     value: top_rating_res[highest_index].1,
-                    control: crate::handlers::player::control_label(
-                        top_rating_res[highest_index].2,
-                    )
+                    control: crate::handlers::player::control_label(top_rating_res[highest_index].2)
                     .to_string(),
                 },
             );
