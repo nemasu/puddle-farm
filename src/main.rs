@@ -34,6 +34,7 @@ struct AppState {
     redis_pool: RedisPool,
 }
 
+mod alias_history;
 mod db;
 mod ggst_api;
 mod handlers;

@@ -92,6 +92,8 @@ export async function checkLadderPlayerBrowser({call,evaluate,waitFor,navigate,r
    assert.ok(state.pendingProfile>0);
    state.profileResponses.splice(0).forEach(finish=>finish());
    await waitFor('document.querySelector("main").textContent.includes("Hello <comment>") && document.querySelector("main").textContent.includes("Old Alias") && !!document.querySelector("main [data-avatar-frame] img")');
+   const aliases = await evaluate(`[...document.querySelectorAll('section[aria-label="이전 이름"] [data-expanded] > span')].map(element => element.textContent)`);
+   assert.deepEqual(aliases, ["Zeta", "Old Alias", "Alpha"], "Ladder keeps newest-first alias order and hides the current name");
    assert.deepEqual(await measure(),before,`no profile shift at ${width}px`);
    assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`player overflow ${width}px`);
    await evaluate('scrollTo(0,0)');

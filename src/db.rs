@@ -498,7 +498,10 @@ pub async fn get_aliases(id: i64, db: &mut crate::Connection<'_>) -> Result<Vec<
     match schema::player_names::table
         .select(schema::player_names::name)
         .filter(schema::player_names::id.eq(id))
-        .order(schema::player_names::name.asc())
+        .order((
+            schema::player_names::last_seen_at.desc().nulls_last(),
+            schema::player_names::name.asc(),
+        ))
         .load::<String>(db)
         .await
     {

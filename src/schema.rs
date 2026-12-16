@@ -31,6 +31,7 @@ diesel::table! {
     player_names (id, name) {
         id -> Int8,
         name -> Text,
+        last_seen_at -> Nullable<Timestamp>,
     }
 }
 

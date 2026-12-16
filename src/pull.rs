@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use tokio::time;
 use tracing::{debug, error, info, warn};
 
-use crate::schema::{games, player_names, players};
+use crate::schema::{games, players};
 use chrono::{NaiveDateTime, Utc};
 use diesel::dsl::*;
 
@@ -759,27 +759,6 @@ async fn update_player_info(
         .await
         .unwrap();
 
-    //Update player names in the player_names table
-    insert_into(player_names::table)
-        .values(&PlayerName {
-            id: new_game.id_a,
-            name: new_game.name_a.clone(),
-        })
-        .on_conflict_do_nothing()
-        .execute(connection)
-        .await
-        .unwrap();
-
-    insert_into(player_names::table)
-        .values(&PlayerName {
-            id: new_game.id_b,
-            name: new_game.name_b.clone(),
-        })
-        .on_conflict_do_nothing()
-        .execute(connection)
-        .await
-        .unwrap();
-
     //Update player rating
     insert_into(player_ratings::table)
         .values(&PlayerRating {
@@ -991,6 +970,7 @@ async fn grab_games(
             .unwrap();
 
         if count > 0 {
+            crate::alias_history::record_game_names(connection, &new_game).await?;
             if fixed_timestamp.is_some() {
                 seconds_offset += 1;
                 debug!(

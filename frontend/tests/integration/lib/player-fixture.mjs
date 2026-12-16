@@ -29,7 +29,7 @@ export function respondPlayerFixture(url, response, state) {
           : "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYPj/HwADAgH/5ncLrgAAAABJRU5ErkJggg==", "base64"));
       } else {
         response.end(path.includes("/alias/")
-          ? JSON.stringify(["Player <SSR>", "Old Alias"])
+          ? JSON.stringify(["Zeta", "Player <SSR>", "Old Alias", "Alpha"])
           : state.profileRefreshed ? "Refreshed <comment>" : "Hello <comment>");
       }
     };

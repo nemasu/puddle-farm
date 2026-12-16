@@ -41,6 +41,7 @@ pub struct Game {
 pub struct PlayerName {
     pub id: i64,
     pub name: String,
+    pub last_seen_at: Option<NaiveDateTime>,
 }
 
 #[derive(Selectable, Insertable, Queryable, Identifiable, Clone)]

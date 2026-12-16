@@ -26,6 +26,12 @@ export async function checkPlayerBrowser({ call, evaluate, waitFor, navigate, re
       assert.ok(state.pendingProfile > 0, "profile must still be pending for the layout comparison");
       for (const finish of state.profileResponses.splice(0)) finish();
       await waitFor('document.querySelector("main").textContent.includes("Hello <comment>") && document.querySelector("main").textContent.includes("Old Alias") && !!document.querySelector("[data-avatar-frame] img")');
+      const aliases = await evaluate(`(() => {
+        const label = [...document.querySelectorAll("main .MuiTypography-platform")]
+          .find(element => element.textContent === "AKA");
+        return [...label.parentElement.children].slice(1).map(element => element.textContent);
+      })()`);
+      assert.deepEqual(aliases, ["Zeta", "Old Alias", "Alpha"], "Classic keeps newest-first alias order and hides the current name");
       assert.deepEqual(await measure(), before, `profile arrival must preserve layout at ${width}px`);
     } finally {
       for (const finish of state.profileResponses.splice(0)) finish();
