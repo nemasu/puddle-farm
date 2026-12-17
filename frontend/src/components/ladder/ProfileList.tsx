@@ -1,6 +1,11 @@
 "use client";
 
-import { type CSSProperties, useId, useState } from "react";
+import {
+  type CSSProperties,
+  useId,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { getMessages } from "../../lib/i18n";
 import type { Language } from "../../lib/site-preferences";
 import styles from "./profile-list.module.css";
@@ -46,6 +51,25 @@ function observeProfileList(
   row.profileObserver = observer;
   observer.observe(row);
   return () => observer.disconnect();
+}
+
+const subscribe = () => () => undefined;
+
+function ProfileListScript() {
+  // Match the server HTML during hydration. Client navigation uses the row ref
+  // directly, so React never needs to create a script element in the browser.
+  const serverRender = useSyncExternalStore(
+    subscribe,
+    () => false,
+    () => true,
+  );
+  if (!serverRender) return null;
+
+  return (
+    <script suppressHydrationWarning>
+      {`(${observeProfileList.toString()})(document.currentScript.previousElementSibling)`}
+    </script>
+  );
 }
 
 export function ProfileList({
@@ -106,9 +130,7 @@ export function ProfileList({
           </svg>
         </button>
       </div>
-      <script suppressHydrationWarning>
-        {`(${observeProfileList.toString()})(document.currentScript.previousElementSibling)`}
-      </script>
+      <ProfileListScript />
     </section>
   );
 }
