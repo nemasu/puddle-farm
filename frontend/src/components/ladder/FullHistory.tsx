@@ -2,6 +2,7 @@ import Form from "next/form";
 import type { PlayerResponsePlayer } from "../../interfaces/API";
 import { getMessages } from "../../lib/i18n";
 import { pageOffset } from "../../lib/pagination";
+import { ladderPlayerHref } from "../../lib/player";
 import { getPlayerActivity } from "../../lib/server/player";
 import type { Language } from "../../lib/site-preferences";
 import { AppLink as Link } from "../AppLink";
@@ -23,11 +24,13 @@ export async function FullHistory({
   selected,
   language,
   requestedPage = "1",
+  fullProfile = false,
 }: {
   id: bigint;
   selected: PlayerResponsePlayer;
   language: Language;
   requestedPage?: string;
+  fullProfile?: boolean;
 }) {
   const { ladder, player } = getMessages(language);
   const base = `/player/${id}/${encodeURIComponent(selected.char_short)}`;
@@ -43,7 +46,7 @@ export async function FullHistory({
   });
   const action = `${base}#player-history`;
   const pageHref = (number: number) =>
-    `${base}?view=history&page=${number}#player-history`;
+    `${ladderPlayerHref(id, selected.char_short, { view: "history", page: number, fullProfile })}#player-history`;
 
   const numbers = pageNumbers(page, pages);
   function pagination(label: string) {
@@ -101,6 +104,7 @@ export async function FullHistory({
         </div>
         <Form action={action} prefetch={false}>
           <input type="hidden" name="view" value="history" />
+          {fullProfile && <input type="hidden" name="profile" value="full" />}
           <label>
             {ladder.page}
             <input
@@ -136,7 +140,7 @@ export async function FullHistory({
       }
       data={data}
       language={language}
-      backHref={base}
+      backHref={ladderPlayerHref(id, selected.char_short, { fullProfile })}
       controls={pagination(ladder.topPagination)}
     >
       {pagination(ladder.bottomPagination)}

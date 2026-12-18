@@ -8,6 +8,26 @@ import { type Pagination, parsePagination } from "./pagination";
 
 export type PlayerView = "overview" | "history" | "matchups" | "rating";
 
+export function ladderPlayerHref(
+  id: bigint,
+  character: string,
+  {
+    view = "overview",
+    fullProfile = false,
+    page,
+  }: {
+    view?: PlayerView;
+    fullProfile?: boolean;
+    page?: number;
+  } = {},
+) {
+  const query = new URLSearchParams();
+  if (view !== "overview") query.set("view", view);
+  if (page !== undefined) query.set("page", String(page));
+  if (fullProfile) query.set("profile", "full");
+  return `/player/${id}/${encodeURIComponent(character)}${query.size ? `?${query}` : ""}`;
+}
+
 export function parsePlayerRoute(rawId: string, segments: string[] = []) {
   const id = normalizePlayerId(rawId);
   const pagination = parsePagination(segments.slice(1));

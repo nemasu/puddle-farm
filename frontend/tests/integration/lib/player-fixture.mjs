@@ -30,7 +30,7 @@ export function respondPlayerFixture(url, response, state) {
       } else {
         response.end(path.includes("/alias/")
           ? JSON.stringify(["Zeta", "Player <SSR>", "Old Alias", "Alpha"])
-          : state.profileRefreshed ? "Refreshed <comment>" : "Hello <comment>");
+          : state.profileRefreshed ? "Refreshed <comment>" : (state.profileComment ?? "Hello <comment>"));
       }
     };
     if (state.slowProfile) {

@@ -1,4 +1,4 @@
-import { type ReactNode, Suspense } from "react";
+import { type ReactNode, Suspense, use } from "react";
 import type {
   PlayerResponse,
   PlayerResponsePlayer,
@@ -8,7 +8,7 @@ import { characterImages } from "../../lib/character-images";
 import { getMessages } from "../../lib/i18n";
 import { getCharacter } from "../../lib/ladder-characters";
 import type { Pagination } from "../../lib/pagination";
-import type { PlayerView } from "../../lib/player";
+import { ladderPlayerHref, type PlayerView } from "../../lib/player";
 import {
   getPlayerActivity,
   getPlayerAvatar,
@@ -31,14 +31,32 @@ import styles from "./player.module.css";
 
 const platformNames: Record<string, string> = { PS: "PlayStation", XB: "Xbox" };
 
+function ProfileSlot({
+  streaming,
+  fallback = null,
+  children,
+}: {
+  streaming: boolean;
+  fallback?: ReactNode;
+  children: ReactNode;
+}) {
+  return streaming ? (
+    <Suspense fallback={fallback}>{children}</Suspense>
+  ) : (
+    children
+  );
+}
+
 function ProfileMetadata({
   player,
   aliases,
   language,
+  fullProfileLink,
 }: {
   player: PlayerResponse;
-  aliases: string[];
+  aliases: string[] | null | Promise<string[] | null>;
   language: Language;
+  fullProfileLink: string | null;
 }) {
   const badges = [];
   if (player.status && player.status !== "Public") {
@@ -51,17 +69,110 @@ function ProfileMetadata({
       style: JSON.parse(tag.style),
     });
   }
-  if (!badges.length && !aliases.length) return null;
   return (
     <div className={styles.profileFooter}>
       <div className={styles.profileMeta}>
         <ProfileList items={badges} variant="badges" language={language} />
-        <ProfileList
-          items={aliases.map((name) => ({ id: name, label: name }))}
-          variant="names"
-          language={language}
-        />
+        <div className={styles.aliasSlot}>
+          {fullProfileLink && (
+            <noscript>
+              <a className={styles.fullProfileLink} href={fullProfileLink}>
+                {getMessages(language).player.loadFullProfile}
+              </a>
+            </noscript>
+          )}
+          <ProfileSlot streaming={fullProfileLink !== null}>
+            <ProfileAliases
+              player={player}
+              aliases={aliases}
+              language={language}
+            />
+          </ProfileSlot>
+        </div>
       </div>
+    </div>
+  );
+}
+
+function ProfileAliases({
+  player,
+  aliases,
+  language,
+}: {
+  player: PlayerResponse;
+  aliases: string[] | null | Promise<string[] | null>;
+  language: Language;
+}) {
+  const names = (aliases instanceof Promise ? use(aliases) : aliases) ?? [];
+  return (
+    <ProfileList
+      items={names
+        .filter((name) => name !== player.name)
+        .map((name) => ({ id: name, label: name }))}
+      variant="names"
+      language={language}
+    />
+  );
+}
+
+const avatarFallback = (
+  <svg
+    className={styles.avatarFallback}
+    viewBox="0 0 64 64"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    aria-hidden="true"
+  >
+    <circle cx="32" cy="22" r="10" />
+    <path d="M13 57v-6a19 19 0 0 1 38 0v6" />
+  </svg>
+);
+
+function ProfileAvatar({
+  avatar,
+  alt,
+}: {
+  avatar: string | null | Promise<string | null>;
+  alt: string;
+}) {
+  const src = avatar instanceof Promise ? use(avatar) : avatar;
+  return src ? (
+    // biome-ignore lint/performance/noImgElement: inline PNG supplied by the server.
+    <img src={src} alt={alt} />
+  ) : (
+    avatarFallback
+  );
+}
+
+function ProfileComment({
+  comment,
+  language,
+}: {
+  comment: string | null | Promise<string | null>;
+  language: Language;
+}) {
+  const text = comment instanceof Promise ? use(comment) : comment;
+  const messages = getMessages(language).player;
+  return (
+    <div
+      className={styles.comment}
+      data-profile-comment={text ? "" : undefined}
+      aria-hidden={!text || undefined}
+      inert={!text}
+    >
+      {text ? (
+        <p className={styles.commentPreview}>{text}</p>
+      ) : (
+        <div className={styles.commentPreview} />
+      )}
+      <details>
+        <summary>
+          <span>{messages.expandComment}</span>
+          <span>{messages.collapseComment}</span>
+        </summary>
+        {text && <p>{text}</p>}
+      </details>
     </div>
   );
 }
@@ -124,6 +235,7 @@ export async function LadderPlayerContent({
   language,
   view,
   requestedPage,
+  fullProfile,
 }: {
   player: PlayerResponse;
   selected: PlayerResponsePlayer | null;
@@ -131,17 +243,25 @@ export async function LadderPlayerContent({
   language: Language;
   view: PlayerView;
   requestedPage?: string;
+  fullProfile: boolean;
 }) {
   const messages = getMessages(language).player;
-  // Render the complete header with the page so late profile data can't move the history.
-  const [history, aliases, avatar, comment] = await Promise.all([
-    selected && view === "overview"
-      ? getPlayerActivity(player.id, selected, pagination)
-      : null,
+  const profileRequests = [
     optionalJson<string[]>(`/alias/${player.id}`),
     getPlayerAvatar(player.id),
     getPlayerComment(player.id),
-  ]);
+  ] as const;
+  const historyRequest =
+    selected && view === "overview"
+      ? getPlayerActivity(player.id, selected, pagination)
+      : null;
+  const [aliases, avatar, comment] = fullProfile
+    ? await Promise.all(profileRequests)
+    : profileRequests;
+  const history = await historyRequest;
+  const profileQuery = new URLSearchParams({ profile: "full" });
+  if (view !== "overview") profileQuery.set("view", view);
+  if (requestedPage) profileQuery.set("page", requestedPage);
   const character = selected?.char_short;
   const selectedCharacter = character ? getCharacter(character) : null;
   const totalGames = player.ratings.reduce(
@@ -156,6 +276,7 @@ export async function LadderPlayerContent({
       character={character}
       language={language}
       view={view}
+      fullProfile={fullProfile}
     />
   );
 
@@ -178,6 +299,7 @@ export async function LadderPlayerContent({
           selected={selected}
           language={language}
           requestedPage={requestedPage}
+          fullProfile={fullProfile}
         />
       </div>
     );
@@ -189,6 +311,7 @@ export async function LadderPlayerContent({
         character={selected.char_short}
         pagination={pagination}
         initialData={history}
+        fullProfile={fullProfile}
         language={language}
         characters={characterRoster}
         characterSummary={
@@ -213,7 +336,9 @@ export async function LadderPlayerContent({
         >
           <Link
             className={styles.backLink}
-            href={`/player/${player.id}/${encodeURIComponent(selected.char_short)}`}
+            href={ladderPlayerHref(player.id, selected.char_short, {
+              fullProfile,
+            })}
             scroll={false}
           >
             ← {messages.backToPlayer}
@@ -281,27 +406,23 @@ export async function LadderPlayerContent({
           <div className={styles.heroInner}>
             <div className={styles.identity}>
               <div className={styles.avatar} data-avatar-frame="">
-                {avatar ? (
-                  // biome-ignore lint/performance/noImgElement: inline PNG supplied by the server.
-                  <img src={avatar} alt={messages.avatar} />
-                ) : (
-                  <svg
-                    className={styles.avatarFallback}
-                    viewBox="0 0 64 64"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    aria-hidden="true"
-                  >
-                    <circle cx="32" cy="22" r="10" />
-                    <path d="M13 57v-6a19 19 0 0 1 38 0v6" />
-                  </svg>
-                )}
+                <ProfileSlot streaming={!fullProfile} fallback={avatarFallback}>
+                  <ProfileAvatar avatar={avatar} alt={messages.avatar} />
+                </ProfileSlot>
               </div>
               <div className={styles.identityText}>
                 <h1 id="player-title">{player.name}</h1>
                 <div className={styles.profileComment}>
-                  {comment && <p className={styles.comment}>{comment}</p>}{" "}
+                  <div>
+                    <ProfileSlot
+                      streaming={!fullProfile}
+                      fallback={
+                        <ProfileComment comment={null} language={language} />
+                      }
+                    >
+                      <ProfileComment comment={comment} language={language} />
+                    </ProfileSlot>
+                  </div>
                   <span className={styles.profileRefresh}>
                     <PlayerProfileRefresh
                       key={player.id}
@@ -340,8 +461,9 @@ export async function LadderPlayerContent({
         <ProfileMetadata
           key={player.id}
           player={player}
-          aliases={(aliases ?? []).filter((name) => name !== player.name)}
+          aliases={aliases}
           language={language}
+          fullProfileLink={fullProfile ? null : `?${profileQuery}`}
         />
       </header>
       <div className={styles.content} id="player-content">

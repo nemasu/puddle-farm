@@ -16,6 +16,7 @@ import type { Pagination } from "../../lib/pagination";
 import {
   activityRatings,
   appendActivity,
+  ladderPlayerHref,
   type PlayerActivity,
   summarizeMatches,
 } from "../../lib/player";
@@ -47,6 +48,7 @@ export function PlayerActivityContent({
   character,
   pagination,
   initialData,
+  fullProfile = false,
   language,
   characters,
   characterSummary,
@@ -55,6 +57,7 @@ export function PlayerActivityContent({
   character: string;
   pagination: Pagination;
   initialData: PlayerActivity | null;
+  fullProfile?: boolean;
   language: Language;
   characters: ReactNode;
   characterSummary: ReactNode;
@@ -116,7 +119,6 @@ export function PlayerActivityContent({
     x: index + 1,
     y: Utils.convertRating(rating),
   }));
-  const base = `/player/${id}/${encodeURIComponent(character)}`;
   const number = (value: number) =>
     value.toLocaleString(language, { maximumFractionDigits: 1 });
 
@@ -124,7 +126,7 @@ export function PlayerActivityContent({
     return (
       <Link
         className={styles.titleLink}
-        href={`${base}?view=${view}${view === "history" ? "#player-history" : ""}`}
+        href={`${ladderPlayerHref(id, character, { view, fullProfile })}${view === "history" ? "#player-history" : ""}`}
         scroll={view === "history"}
       >
         {label}

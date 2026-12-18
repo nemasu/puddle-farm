@@ -135,6 +135,9 @@ export const ja: Messages = {
   player: {
     allCharacters: "すべて",
     badges: "バッジ",
+    loadFullProfile: "プロフィール全体を表示",
+    expandComment: "コメント全文を表示",
+    collapseComment: "コメントを折りたたむ",
     expandList: "一覧を展開",
     collapseList: "折りたたむ",
     previousNames: "以前の名前",

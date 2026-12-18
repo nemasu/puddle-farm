@@ -132,6 +132,9 @@ export const en = {
   player: {
     allCharacters: "All",
     badges: "Badges",
+    loadFullProfile: "Load full profile",
+    expandComment: "Show full comment",
+    collapseComment: "Collapse comment",
     expandList: "Expand list",
     collapseList: "Collapse",
     previousNames: "Previous names",

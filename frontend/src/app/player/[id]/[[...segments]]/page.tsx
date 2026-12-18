@@ -7,7 +7,7 @@ import { getPageCopy } from "../../../../lib/i18n/classic";
 import { characterLabel } from "../../../../lib/ladder-characters";
 import { playerMetadata } from "../../../../lib/metadata";
 import { firstParam, type PageSearchParams } from "../../../../lib/pagination";
-import { parsePlayerRoute } from "../../../../lib/player";
+import { ladderPlayerHref, parsePlayerRoute } from "../../../../lib/player";
 import { ApiError } from "../../../../lib/server/api";
 import { getPlayer } from "../../../../lib/server/player";
 import { getRequestPresentation } from "../../../../lib/server/site-preferences";
@@ -82,11 +82,14 @@ export default async function PlayerPage({ params, searchParams }: Props) {
     );
   }
   if (isEmptyPlayer(player)) notFound();
-  if (!character && player.ratings.length)
-    redirect(`/player/${id}/${findHighestRatedChar(player.ratings)}`);
+  const query = presentation.design === "ladder" ? await searchParams : {};
+  const fullProfile = firstParam(query.profile) === "full";
+  if (!character && player.ratings.length) {
+    const highest = findHighestRatedChar(player.ratings);
+    if (highest) redirect(ladderPlayerHref(id, highest, { fullProfile }));
+  }
   const selected = character ? findCharData(player.ratings, character) : null;
   if (presentation.design === "ladder") {
-    const query = await searchParams;
     const requestedView = firstParam(query.view);
     const view =
       requestedView === "matchups" ||
@@ -102,6 +105,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
         language={presentation.language}
         view={view}
         requestedPage={firstParam(query.page)}
+        fullProfile={fullProfile}
       />
     );
   }

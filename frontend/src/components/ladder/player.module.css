@@ -300,6 +300,7 @@
   place-items: center;
   width: 128px;
   aspect-ratio: 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   border: 2px solid #fff;
   background: #222;
   box-shadow: 4px 4px var(--red);
@@ -344,10 +345,31 @@
   text-shadow: 0 1px 3px #000;
 }
 .comment {
-  display: inline;
-  margin: 0;
   color: #eee;
   overflow-wrap: anywhere;
+}
+.comment[aria-hidden="true"] {
+  visibility: hidden;
+}
+.comment p {
+  margin: 0;
+}
+.commentPreview {
+  display: -webkit-box;
+  block-size: 2lh;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.comment summary {
+  width: fit-content;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.comment:has(details[open]) .commentPreview,
+.comment details[open] summary span:first-child,
+.comment details:not([open]) summary span:last-child {
+  display: none;
 }
 .accountStats {
   display: flex;
@@ -498,6 +520,19 @@
   min-width: 0;
   padding: 14px var(--gutter) 16px;
   margin: auto;
+}
+
+.fullProfileLink {
+  color: inherit;
+}
+
+.aliasSlot {
+  min-block-size: 26px;
+}
+@media (max-width: 600px) {
+  .aliasSlot {
+    min-block-size: calc(33px + 0.975rem);
+  }
 }
 
 .ratingChart {

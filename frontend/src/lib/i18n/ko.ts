@@ -134,6 +134,9 @@ export const ko = {
   player: {
     allCharacters: "전체",
     badges: "배지",
+    loadFullProfile: "전체 프로필 표시",
+    expandComment: "댓글 전체 보기",
+    collapseComment: "댓글 접기",
     expandList: "목록 펼치기",
     collapseList: "접기",
     previousNames: "이전 이름",

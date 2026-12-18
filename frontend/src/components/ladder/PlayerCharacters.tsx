@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { PlayerResponsePlayer } from "../../interfaces/API";
 import { getMessages } from "../../lib/i18n";
 import { characterLabel } from "../../lib/ladder-characters";
-import type { PlayerView } from "../../lib/player";
+import { ladderPlayerHref, type PlayerView } from "../../lib/player";
 import type { Language } from "../../lib/site-preferences";
 import { Utils } from "../../utils/Utils";
 import { AppLink as Link } from "../AppLink";
@@ -20,18 +20,19 @@ export function PlayerCharacters({
   character,
   language,
   view,
+  fullProfile = false,
 }: {
   id: bigint;
   ratings: PlayerResponsePlayer[];
   character?: string;
   language: Language;
   view: PlayerView;
+  fullProfile?: boolean;
 }) {
   const messages = getMessages(language).player;
   const [expanded, setExpanded] = useState(false);
   if (!ratings.length) return null;
 
-  const query = view === "overview" ? "" : `?view=${view}`;
   const label = (row: PlayerResponsePlayer) =>
     language === "en"
       ? row.character
@@ -53,7 +54,7 @@ export function PlayerCharacters({
       <Link
         key={row.char_short}
         className={styles.card}
-        href={`/player/${id}/${encodeURIComponent(row.char_short)}${query}`}
+        href={ladderPlayerHref(id, row.char_short, { view, fullProfile })}
         aria-current={row.char_short === character ? "page" : undefined}
         title={characterLabel(row.char_short, row.character, language)}
         onClick={() => setExpanded(false)}
