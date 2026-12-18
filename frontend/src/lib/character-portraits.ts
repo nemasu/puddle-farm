@@ -1,48 +1,73 @@
-import { getCharacter } from "./ladder-characters";
+import aba from "../../public/ladder/portraits/aba.webp";
+import anji from "../../public/ladder/portraits/anji.webp";
+import asuka from "../../public/ladder/portraits/asuka.webp";
+import axl from "../../public/ladder/portraits/axl.webp";
+import baiken from "../../public/ladder/portraits/baiken.webp";
+import bedman from "../../public/ladder/portraits/bedman.webp";
+import bridget from "../../public/ladder/portraits/bridget.webp";
+import chipp from "../../public/ladder/portraits/chipp.webp";
+import dizzy from "../../public/ladder/portraits/dizzy.webp";
+import elphelt from "../../public/ladder/portraits/elphelt.webp";
+import faust from "../../public/ladder/portraits/faust.webp";
+import giovanna from "../../public/ladder/portraits/giovanna.webp";
+import goldlewis from "../../public/ladder/portraits/goldlewis.webp";
+import happychaos from "../../public/ladder/portraits/happychaos.webp";
+import ino from "../../public/ladder/portraits/ino.webp";
+import jacko from "../../public/ladder/portraits/jacko.webp";
+import jam from "../../public/ladder/portraits/jam.webp";
+import johnny from "../../public/ladder/portraits/johnny.webp";
+import ky from "../../public/ladder/portraits/ky.webp";
+import leo from "../../public/ladder/portraits/leo.webp";
+import lucy from "../../public/ladder/portraits/lucy.webp";
+import may from "../../public/ladder/portraits/may.webp";
+import millia from "../../public/ladder/portraits/millia.webp";
+import nagoriyuki from "../../public/ladder/portraits/nagoriyuki.webp";
+import potemkin from "../../public/ladder/portraits/potemkin.webp";
+import ragna from "../../public/ladder/portraits/ragna.webp";
+import ramlethal from "../../public/ladder/portraits/ramlethal.webp";
+import roboky from "../../public/ladder/portraits/roboky.webp";
+import sin from "../../public/ladder/portraits/sin.webp";
+import slayer from "../../public/ladder/portraits/slayer.webp";
+import sol from "../../public/ladder/portraits/sol.webp";
+import testament from "../../public/ladder/portraits/testament.webp";
+import unika from "../../public/ladder/portraits/unika.webp";
+import venom from "../../public/ladder/portraits/venom.webp";
+import zato1 from "../../public/ladder/portraits/zato1.webp";
 
-// Square crops matching the official Fan Kit previews, in the 1600px source art.
-// https://www.guiltygear.com/ggst/en/fankit/
-const portraitCrops: Record<string, readonly [number, number, number]> = {
-  SO: [703, 162, 190],
-  KY: [793, 153, 182],
-  MA: [697, 366, 188],
-  AX: [793, 156, 182],
-  CH: [751, 140, 182],
-  PO: [877, 243, 142],
-  FA: [815, 130, 272],
-  MI: [690, 143, 202],
-  ZA: [709, 276, 186],
-  RA: [702, 276, 182],
-  LE: [740, 392, 160],
-  NA: [751, 378, 160],
-  GI: [777, 300, 188],
-  AN: [682, 183, 180],
-  IN: [689, 259, 182],
-  GO: [749, 90, 172],
-  JC: [703, 252, 216],
-  HA: [596, 253, 234],
-  BA: [673, 432, 206],
-  TE: [918, 230, 164],
-  BI: [764, 227, 206],
-  SI: [757, 235, 186],
-  BE: [146, 555, 396],
-  AS: [819, 309, 164],
-  JN: [724, 234, 142],
-  EL: [641, 133, 248],
-  AB: [682, 398, 182],
-  SL: [662, 246, 168],
-  DI: [779, 449, 174],
-  VE: [534, 436, 174],
-  UN: [451, 146, 222],
-  LU: [322, 494, 266],
-  JA: [623, 421, 200],
-  RK: [621, 444, 238],
-  RG: [675, 125, 173],
+export const characterPortraits = {
+  aba,
+  anji,
+  asuka,
+  axl,
+  baiken,
+  bedman,
+  bridget,
+  chipp,
+  dizzy,
+  elphelt,
+  faust,
+  giovanna,
+  goldlewis,
+  happychaos,
+  ino,
+  jacko,
+  jam,
+  johnny,
+  ky,
+  leo,
+  lucy,
+  may,
+  millia,
+  nagoriyuki,
+  potemkin,
+  ragna,
+  ramlethal,
+  roboky,
+  sin,
+  slayer,
+  sol,
+  testament,
+  unika,
+  venom,
+  zato1,
 };
-
-export function getCharacterPortrait(short: string) {
-  const character = getCharacter(short);
-  if (!character || !Object.hasOwn(portraitCrops, short)) return undefined;
-  const [x, y, size] = portraitCrops[short];
-  return { art: character.art, x, y, size };
-}

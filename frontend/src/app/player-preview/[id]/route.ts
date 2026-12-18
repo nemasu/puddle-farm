@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { NextRequest } from "next/server";
 import sharp from "sharp";
-import { getCharacterPortrait } from "../../../lib/character-portraits";
+import { getCharacter } from "../../../lib/ladder-characters";
 import { normalizePlayerId } from "../../../lib/player";
 import { readPlayerAvatar } from "../../../lib/server/player";
 
@@ -19,19 +19,13 @@ export async function GET(
   const avatar = await readPlayerAvatar(id);
   if (avatar) return new Response(avatar, { headers });
 
-  const portrait = getCharacterPortrait(
+  const character = getCharacter(
     request.nextUrl.searchParams.get("character") ?? "",
   );
-  const image = portrait
+  const image = character
     ? await sharp(
-        join(publicDir, "ladder", "characters", `${portrait.art}.webp`),
+        join(publicDir, "ladder", "portraits", `${character.art}.webp`),
       )
-        .extract({
-          left: portrait.x,
-          top: portrait.y,
-          width: portrait.size,
-          height: portrait.size,
-        })
         .resize(192, 192)
         .png()
         .toBuffer()
