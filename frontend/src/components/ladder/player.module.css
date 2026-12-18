@@ -339,37 +339,45 @@
   vertical-align: middle;
 }
 .profileComment {
+  justify-self: stretch;
   min-width: 0;
   font-size: 1rem;
   line-height: 1.6;
   text-shadow: 0 1px 3px #000;
 }
 .comment {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: #eee;
   overflow-wrap: anywhere;
 }
-.comment[aria-hidden="true"] {
-  visibility: hidden;
+.commentPlaceholder {
+  block-size: 1lh;
 }
 .comment p {
+  min-width: 0;
   margin: 0;
 }
-.commentPreview {
-  display: -webkit-box;
-  block-size: 2lh;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+@media (scripting: enabled) {
+  .comment[data-expanded="false"] p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
-.comment summary {
-  width: fit-content;
+.commentToggle {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.75em;
+  line-height: 1.25;
+  white-space: nowrap;
   cursor: pointer;
-  text-decoration: underline;
-}
-.comment:has(details[open]) .commentPreview,
-.comment details[open] summary span:first-child,
-.comment details:not([open]) summary span:last-child {
-  display: none;
 }
 .accountStats {
   display: flex;

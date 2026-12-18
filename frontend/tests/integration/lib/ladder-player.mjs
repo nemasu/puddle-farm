@@ -100,10 +100,18 @@ export async function checkLadderPlayerBrowser({call,evaluate,waitFor,navigate,r
   assert.equal(state.pendingProfile, 3, "history is usable before optional profile data");
   state.profileResponses.splice(0).forEach(finish=>finish());
   await waitFor(profileReady);
+  assert.equal(await evaluate('document.querySelector("[data-profile-comment] button") === null'), true, "short comments have no toggle");
  } finally {
   state.historyResponses.splice(0).forEach(finish=>finish()); delete state.historyResponses;
   state.profileResponses.splice(0).forEach(finish=>finish()); delete state.profileResponses;state.slowProfile=false;
  }
+ state.profileComment = "Hello <comment> A status message that fits on a wide screen.";
+ await call("Emulation.setDeviceMetricsOverride", {width:320,height:900,deviceScaleFactor:1,mobile:true});
+ await navigate(`${baseURL}${path}`);
+ await waitFor('!!document.querySelector("[data-profile-comment] button")');
+ await call("Emulation.setDeviceMetricsOverride", {width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ await waitFor('!document.querySelector("[data-profile-comment] button")');
+
  state.profileComment = `Hello <comment> ${"Long profile comment. ".repeat(14)}`;
  for(const width of [1440,390,320]) {
   await call("Emulation.setDeviceMetricsOverride",{width,height:1100,deviceScaleFactor:1,mobile:width<600});
@@ -118,23 +126,25 @@ export async function checkLadderPlayerBrowser({call,evaluate,waitFor,navigate,r
       const rect = document.querySelector(selector).getBoundingClientRect();
       return [rect.width, rect.top + scrollY];
     })`);
-    if (width === 320) {
-      await evaluate(`(() => {
-        const style = document.createElement("style");
-        style.textContent = 'main header [data-profile-comment] summary, main header [inert] summary { inline-size: 3ch; }';
-        document.head.append(style);
-      })()`);
-      assert.ok(await evaluate('document.querySelector("main header [inert] summary").getBoundingClientRect().height > parseFloat(getComputedStyle(document.querySelector("main header [inert] summary")).lineHeight)'));
-    }
     const initialLayout = await measure();
     state.profileResponses.splice(0).forEach(finish=>finish());
     await waitFor(profileReady);
+    await waitFor('!!document.querySelector("[data-profile-comment] button")');
     assert.deepEqual(await measure(), initialLayout, `profile arrival keeps the history in place at ${width}px`);
   } finally {
     state.profileResponses.splice(0).forEach(finish=>finish());
     delete state.profileResponses;
     state.slowProfile = false;
   }
+  assert.ok(await evaluate(`(() => {
+    const row = document.querySelector("[data-profile-comment]");
+    const [preview, toggle] = row.children;
+    const style = getComputedStyle(preview);
+    return preview.scrollWidth > preview.clientWidth
+      && style.textOverflow === "ellipsis"
+      && row.clientHeight === preview.clientHeight
+      && toggle.getBoundingClientRect().right <= row.getBoundingClientRect().right;
+  })()`), `long comments truncate on one line alongside the toggle at ${width}px`);
   await waitFor(previewReady);
   const aliases = await evaluate(`[...document.querySelectorAll('section[aria-label="이전 이름"] [data-expanded] > span')].map(element => element.textContent)`);
   assert.deepEqual(aliases, ["Zeta", "Old Alias", "Alpha"], "Ladder keeps newest-first alias order and hides the current name");
@@ -142,13 +152,11 @@ export async function checkLadderPlayerBrowser({call,evaluate,waitFor,navigate,r
   await evaluate('scrollTo(0,0)');
   await writeFile(`/tmp/puddle-public-ladder-player-${width}.png`,Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'));
  }
- assert.ok(await evaluate(`(() => {
-   const preview = document.querySelector("[data-profile-comment] > p");
-   return preview.scrollHeight > preview.clientHeight;
- })()`), "long comments are clipped in the collapsed profile");
- await click(call, evaluate, "[data-profile-comment] summary");
- assert.ok(await evaluate('document.querySelector("[data-profile-comment] details").open'));
- await click(call, evaluate, "[data-profile-comment] summary");
+ await click(call, evaluate, "[data-profile-comment] button");
+ await waitFor('!!document.querySelector("[data-profile-comment][data-expanded=true]")');
+ assert.equal(await evaluate('document.querySelector("[data-profile-comment] > p").textContent'), state.profileComment);
+ assert.equal(await evaluate('getComputedStyle(document.querySelector("[data-profile-comment] > p")).whiteSpace'), "normal");
+ assert.equal(await evaluate('document.querySelector("[data-profile-comment] button") === null'), true, "expanded comments have no toggle");
  delete state.profileComment;
  await evaluate("window.__playerNavigation = true");
  for (const character of ["KY", "SO"]) {

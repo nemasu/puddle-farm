@@ -23,6 +23,7 @@ import { PlayerProfileRefresh } from "../classic/PlayerControls";
 import Matchup from "../PlayerMatchup";
 import RatingChart from "../RatingChart";
 import { CharacterStats } from "./CharacterStats";
+import { CommentDisclosure } from "./CommentDisclosure";
 import { FullHistory } from "./FullHistory";
 import { PlayerActivityContent } from "./PlayerActivity";
 import { PlayerCharacters } from "./PlayerCharacters";
@@ -153,27 +154,14 @@ function ProfileComment({
   language: Language;
 }) {
   const text = comment instanceof Promise ? use(comment) : comment;
-  const messages = getMessages(language).player;
+  if (!text) return <div className={styles.commentPlaceholder} />;
+
   return (
-    <div
-      className={styles.comment}
-      data-profile-comment={text ? "" : undefined}
-      aria-hidden={!text || undefined}
-      inert={!text}
-    >
-      {text ? (
-        <p className={styles.commentPreview}>{text}</p>
-      ) : (
-        <div className={styles.commentPreview} />
-      )}
-      <details>
-        <summary>
-          <span>{messages.expandComment}</span>
-          <span>{messages.collapseComment}</span>
-        </summary>
-        {text && <p>{text}</p>}
-      </details>
-    </div>
+    <CommentDisclosure
+      key={text}
+      text={text}
+      moreLabel={getMessages(language).player.expandComment}
+    />
   );
 }
 

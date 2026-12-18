@@ -292,8 +292,8 @@ const characters: Record<string, Character> = {
     ko: "라그나",
     ja: "ラグナ",
     art: "ragna",
-    ranking: { x: 800, y: 460, scale: 1 },
-    profile: { x: 0, y: -28.75, scale: 1 },
+    ranking: { x: 762, y: 212, scale: 1 },
+    profile: { x: 3.3, y: -22.5, scale: 1.4 },
   },
 };
 
