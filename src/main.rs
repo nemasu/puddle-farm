@@ -82,7 +82,7 @@ pub const CHAR_NAMES: &[(&str, &str)] = &[
     ("LU", "Lucy"),
     ("JA", "Jam"),
     ("RK", "Robo-Ky"),
-    ("RG", "Ragna the Bloodedge"),
+    ("RG", "Ragna"),
 ];
 
 async fn player(
