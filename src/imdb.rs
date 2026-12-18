@@ -178,29 +178,21 @@ pub struct MatchupEntry {
     pub total_games: i64,
 }
 
-async fn get_matchup(
-    prefix: &str,
-    redis: &mut crate::RedisConnection<'_>,
+fn matchup_table(
+    values: &mut impl Iterator<Item = Option<String>>,
 ) -> Result<Vec<MatchupChar>, String> {
-    let mut matchups = vec![];
+    let mut matchups = Vec::with_capacity(CHAR_NAMES.len());
 
-    for c in 0..CHAR_NAMES.len() {
-        let key = format!("{}_{}", prefix, c);
-
-        let value: String = match get_string(&key, redis).await {
-            Ok(v) => v,
-            Err(_) => {
-                return Err("Matchup not found".to_string());
-            }
-        };
-
+    for &(char_short, char_name) in CHAR_NAMES {
+        let value = values
+            .next()
+            .flatten()
+            .ok_or_else(|| "Matchup not found".to_string())?;
         let matchups_data: Vec<crate::stats::Matchup> = serde_json::from_str(&value).unwrap();
-        let char_name = CHAR_NAMES[c].1.to_string();
-        let char_short = CHAR_NAMES[c].0.to_string();
 
         let matchup = MatchupChar {
-            char_name,
-            char_short,
+            char_name: char_name.to_string(),
+            char_short: char_short.to_string(),
             matchups: CHAR_NAMES
                 .iter()
                 .enumerate()
@@ -236,15 +228,30 @@ pub struct Matchups {
     pub matchups: HashMap<String, Vec<MatchupChar>>,
 }
 pub async fn get_matchups(redis: &mut crate::RedisConnection<'_>) -> Result<Matchups, String> {
-    let prefixes = vec!["matchup", "matchup_vanq"];
-    let mut matchups: HashMap<String, Vec<MatchupChar>> = HashMap::new();
+    let prefixes = ["matchup", "matchup_vanq"];
+    let timestamp_key = "last_update_daily";
+    // MGET returns values in key order, with nil placeholders for missing keys.
+    let keys: Vec<_> = prefixes
+        .iter()
+        .flat_map(|prefix| (0..CHAR_NAMES.len()).map(move |index| format!("{prefix}_{index}")))
+        .chain(std::iter::once(timestamp_key.to_string()))
+        .collect();
+    let values: Vec<Option<String>> = redis::cmd("MGET")
+        .arg(keys)
+        .query_async(&mut **redis)
+        .await
+        .map_err(|_| "Matchup not found".to_string())?;
+    let mut values = values.into_iter();
 
+    let mut matchups = HashMap::new();
     for prefix in prefixes {
-        let matchup_char = get_matchup(prefix, redis).await?;
-        matchups.insert(prefix.to_string(), matchup_char);
+        matchups.insert(prefix.to_string(), matchup_table(&mut values)?);
     }
 
-    let last_update = get_string("last_update_daily", redis).await?;
+    let last_update = values
+        .next()
+        .flatten()
+        .ok_or_else(|| format!("Key {timestamp_key} not found"))?;
 
     Ok(Matchups {
         last_update,
@@ -351,5 +358,39 @@ pub async fn set_rating_sync_rate_limit(
             warn!("Failed to set rate limit for player {}", player_id);
             Err("Failed to set rate limit".to_string())
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{CHAR_NAMES, matchup_table};
+
+    #[test]
+    fn matchup_table_preserves_character_order_and_missing_opponents() {
+        let mut values = (0..CHAR_NAMES.len()).map(|index| {
+            Some(format!(
+                r#"[{{"opponent_char":1,"wins":{index},"total_games":40}}]"#
+            ))
+        });
+
+        let table = matchup_table(&mut values).unwrap();
+
+        assert_eq!(table.len(), CHAR_NAMES.len());
+        for (index, row) in table.iter().enumerate() {
+            assert_eq!(row.char_short, CHAR_NAMES[index].0);
+            assert_eq!(row.matchups[1].wins, index as i64);
+            assert_eq!(row.matchups[1].total_games, 40);
+            assert_eq!(row.matchups[0].total_games, 0);
+        }
+    }
+
+    #[test]
+    fn matchup_table_rejects_missing_redis_values() {
+        let mut values = (0..CHAR_NAMES.len()).map(|index| (index != 1).then(|| "[]".to_string()));
+
+        assert_eq!(
+            matchup_table(&mut values).err().as_deref(),
+            Some("Matchup not found")
+        );
     }
 }

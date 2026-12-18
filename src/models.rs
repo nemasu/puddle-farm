@@ -34,6 +34,8 @@ pub struct Game {
     pub value_a: i64,
     pub value_b: i64,
     pub real_timestamp: Option<NaiveDateTime>,
+    pub control_type_a: Option<i64>,
+    pub control_type_b: Option<i64>,
 }
 
 #[derive(Selectable, Insertable, Queryable, Identifiable)]

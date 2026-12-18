@@ -956,6 +956,8 @@ async fn grab_games(
             game_floor: field_or_skip!(i16::try_from(r.floor), "floor", r.floor),
             value_a: r.player1.rating,
             value_b: r.player2.rating,
+            control_type_a: Some(r.player1_control_type),
+            control_type_b: Some(r.player2_control_type),
         };
 
         if let Err(e) = update_player_info(connection, &new_game).await {

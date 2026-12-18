@@ -16,6 +16,8 @@ diesel::table! {
         game_floor -> Int2,
         value_a -> Int8,
         value_b -> Int8,
+        control_type_a -> Nullable<Int8>,
+        control_type_b -> Nullable<Int8>,
     }
 }
 

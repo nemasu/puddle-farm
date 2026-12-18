@@ -70,6 +70,8 @@ mod tests {
         let mut live_game = Game {
             timestamp: timestamp(13),
             real_timestamp: None,
+            control_type_a: None,
+            control_type_b: None,
             id_a: 1,
             name_a: "Zeta".to_owned(),
             char_a: 0,
