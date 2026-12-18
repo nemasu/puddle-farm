@@ -974,8 +974,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         std::env::var("DATABASE_URL").expect("DATABASE_URL"),
     );
 
-    //Postgres
-    let pool = bb8::Pool::builder().build(config).await?;
+    let pool_builder = match command {
+        Some("pull" | "hourly" | "daily" | "backfill-hourly-players") => bb8::Pool::builder(),
+        _ => bb8::Pool::builder().max_size(20),
+    };
+    let pool = pool_builder.build(config).await?;
 
     //Redis
     let manager =
