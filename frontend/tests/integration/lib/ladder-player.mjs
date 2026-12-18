@@ -11,7 +11,12 @@ const previewReady = `!!document.querySelector(${JSON.stringify(previewChart)})`
 export async function checkLadderPlayerSsr({read,state,baseURL}) {
   for(const language of ["en","ko"]) {
     const cookie=`ggst-language=${language}; ggst-design=ladder`;
+    const start = state.requests.length;
     const result=await read(path,"Sol",cookie);
+    const reads = state.requests.slice(start);
+    for (const resource of ["player", "alias", "avatar", "comment"]) {
+      assert.equal(reads.filter(url => url === `/api/${resource}/${id}`).length, 1, `one ${resource} request`);
+    }
     const {document}=result;
     assert.equal(result.response.status,200);
     assert.ok(document.querySelector('#recent-chart-title a[href$="?view=rating"]'));
@@ -29,7 +34,12 @@ export async function checkLadderPlayerSsr({read,state,baseURL}) {
     assert.ok(!matchBody.textContent.includes("Opponent <1>"));
     assert.ok(document.querySelector('nav a[aria-current="page"][href$="/SO"]'));
     assert.ok(!document.querySelector("main").textContent.includes("편차"));
-    assert.ok(document.querySelector('img[src^="data:image/png;base64,"]'));
+    const header = document.querySelector("main header");
+    assert.ok(header.querySelector('[data-avatar-frame] img[src^="data:image/png;base64,"]'));
+    assert.equal(header.querySelector("[data-avatar-frame] svg"), null);
+    assert.equal(header.querySelector("p").textContent, "Hello <comment>");
+    assert.ok(header.textContent.includes("Old Alias"));
+    assert.ok(header.textContent.includes("Player tag"));
     assert.ok(document.querySelector('[data-player-history]').textContent.includes(language==="ko"?"경기 기록":"Match history"));
     assert.ok(document.querySelector('meta[name=description]').content.includes(language==="ko"?"플레이어":"player"));
     assert.equal((await read(`/player/${id}`,"Sol",cookie)).response.headers.get("location"),`/player/${id}/SO`);
@@ -38,6 +48,13 @@ export async function checkLadderPlayerSsr({read,state,baseURL}) {
     assert.ok(missing.document.querySelector('main').textContent.includes(language==="ko"?"이 캐릭터의 레이팅이 없습니다":"No ratings for this character"));
   }
   const cookie="ggst-language=ko; ggst-design=ladder";
+  state.profileMissing = true;
+  try {
+    const header = (await read(path, "Sol", cookie)).document.querySelector("main header");
+    assert.equal(header.querySelector("[data-avatar-frame] img, p"), null);
+    assert.ok(header.querySelector("[data-avatar-frame] svg"), "missing avatar keeps its placeholder");
+    assert.ok(header.querySelector("button[aria-label]"), "profile refresh is still available");
+  } finally { state.profileMissing = false; }
   state.historyFailure=true;
   try {
     assert.ok((await read(path,"Sol",cookie)).document.querySelector('[data-player-history] [role=alert]'));
@@ -69,36 +86,40 @@ export async function checkLadderPlayerBrowser({call,evaluate,waitFor,navigate,r
  state.slowProfile=true; state.profileResponses=[];
  try {
   await click(call,evaluate,`main a[href="/player/${id}/SO"]`);
-  for(let i=0;i<100&&!state.historyResponses.length;i++) await delay(50);
+  for(let i=0;i<100 && (!state.historyResponses.length || state.pendingProfile<3);i++) await delay(50);
+  assert.equal(state.pendingProfile, 3, "public profile reads run in parallel with history");
   assert.ok(state.historyResponses.length,"core history request is held");
   await delay(150);
   assert.equal(await evaluate('document.querySelector("main")===window.__oldPlayerMain'),true,"keep rankings visible while core player history loads");
   state.historyResponses.splice(0).forEach(finish=>finish());
+  await delay(150);
+  assert.equal(await evaluate('document.querySelector("main")===window.__oldPlayerMain'),true,"keep rankings visible while the profile is pending");
+  state.profileResponses.splice(0).forEach(finish=>finish());
   await waitFor('!!document.querySelector("[data-player-history]")');
-  assert.ok(state.pendingProfile>0,"optional profile requests must not block the player page");
+  assert.ok(await evaluate('!!document.querySelector("main [data-avatar-frame] img") && document.querySelector("main header p")?.textContent === "Hello <comment>"'));
  } finally {
   state.historyResponses.splice(0).forEach(finish=>finish()); delete state.historyResponses;
   state.profileResponses.splice(0).forEach(finish=>finish()); delete state.profileResponses;state.slowProfile=false;
  }
  for(const width of [1440,390,320]) {
   await call("Emulation.setDeviceMetricsOverride",{width,height:1100,deviceScaleFactor:1,mobile:width<600});
-  state.slowProfile=true; state.profileResponses=[];
-  try {
-   await call("Page.navigate",{url:`${baseURL}${path}`});
-   await waitFor(`${previewReady} && !!document.querySelector("[data-player-history]")`);
-   await evaluate('document.fonts.ready.then(()=>true)');
-   const measure=()=>evaluate(`(()=>{const selectors=['main h1','main [data-avatar-frame]'];return selectors.map(selector=>{const el=document.querySelector(selector);const r=el.getBoundingClientRect();return [r.x,r.y+scrollY,r.width,r.height]});})()`);
-   const before=await measure();
-   assert.ok(state.pendingProfile>0);
-   state.profileResponses.splice(0).forEach(finish=>finish());
-   await waitFor('document.querySelector("main").textContent.includes("Hello <comment>") && document.querySelector("main").textContent.includes("Old Alias") && !!document.querySelector("main [data-avatar-frame] img")');
-   const aliases = await evaluate(`[...document.querySelectorAll('section[aria-label="이전 이름"] [data-expanded] > span')].map(element => element.textContent)`);
-   assert.deepEqual(aliases, ["Zeta", "Old Alias", "Alpha"], "Ladder keeps newest-first alias order and hides the current name");
-   assert.deepEqual(await measure(),before,`no profile shift at ${width}px`);
-   assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`player overflow ${width}px`);
-   await evaluate('scrollTo(0,0)');
-   await writeFile(`/tmp/puddle-public-ladder-player-${width}.png`,Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  } finally {state.profileResponses.splice(0).forEach(finish=>finish()); delete state.profileResponses;state.slowProfile=false;}
+  await navigate(`${baseURL}${path}`);
+  await waitFor(previewReady);
+  await evaluate('document.fonts.ready.then(()=>true)');
+  const aliases = await evaluate(`[...document.querySelectorAll('section[aria-label="이전 이름"] [data-expanded] > span')].map(element => element.textContent)`);
+  assert.deepEqual(aliases, ["Zeta", "Old Alias", "Alpha"], "Ladder keeps newest-first alias order and hides the current name");
+  assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`player overflow ${width}px`);
+  await evaluate('scrollTo(0,0)');
+  await writeFile(`/tmp/puddle-public-ladder-player-${width}.png`,Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'));
+ }
+ await evaluate("window.__playerNavigation = true");
+ for (const character of ["KY", "SO"]) {
+  const href = `/player/${id}/${character}`;
+  await click(call, evaluate, `#player-character-cards a[href="${href}"]`);
+  await waitFor(`location.pathname === "${href}" && !!document.querySelector('#player-character-cards a[href="${href}"][aria-current="page"]')`);
+  assert.equal(await evaluate("window.__playerNavigation"), true, "switch characters via client navigation");
+  assert.equal(await evaluate('document.querySelectorAll("main header [data-expanded] + script").length'), 0, "client navigation must not insert profile scripts");
+  await waitFor('document.querySelectorAll("main header [data-expanded=false]:has(> [data-visible])").length === 2');
  }
  await click(call,evaluate,'#recent-matchups-title a');
  await waitFor('!!document.querySelector("[data-matchup-sort=winrate]")');
@@ -180,13 +201,16 @@ export async function checkLadderPlayerBrowser({call,evaluate,waitFor,navigate,r
 export async function checkLadderPlayerWithoutScripts({call,evaluate,waitFor,navigate},{baseURL}) {
  await choose(call,baseURL);
  await navigate(`${baseURL}${path}`);
+ assert.ok(await evaluate('document.querySelector("main [data-avatar-frame] img")?.naturalWidth > 0'));
+ assert.equal(await evaluate('document.querySelector("main header p")?.textContent'), "Hello <comment>");
  assert.ok((await evaluate('document.querySelector("[data-player-history]").textContent')).includes('Opponent <1>'));
  await click(call,evaluate,'[data-player-history] summary > svg');
  assert.equal(await evaluate('document.querySelector("[data-player-history] details").open'),true);
  await click(call,evaluate,'#player-history-title a');
- await waitFor('location.search === "?view=history"');
+ await waitFor('location.search === "?view=history" && document.readyState === "complete"');
+ await evaluate('document.fonts.ready.then(()=>true)');
  await click(call,evaluate,'[data-player-history] nav a[rel=next]');
- await waitFor('location.search === "?view=history&page=2"');
+ await waitFor('location.search === "?view=history&page=2" && document.readyState === "complete"');
  await click(call,evaluate,`nav a[href="/player/${id}/KY?view=history"]`);
  await waitFor('location.pathname.endsWith("/KY") && location.search === "?view=history"');
  await choose(call,baseURL,"en","classic");

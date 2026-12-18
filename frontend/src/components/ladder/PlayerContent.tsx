@@ -11,6 +11,7 @@ import type { Pagination } from "../../lib/pagination";
 import type { PlayerView } from "../../lib/player";
 import {
   getPlayerActivity,
+  getPlayerAvatar,
   getPlayerChartData,
   getPlayerComment,
   getPlayerMatchupData,
@@ -18,7 +19,6 @@ import {
 } from "../../lib/server/player";
 import type { Language } from "../../lib/site-preferences";
 import { AppLink as Link } from "../AppLink";
-import { PlayerAvatar } from "../classic/PlayerAvatar";
 import { PlayerProfileRefresh } from "../classic/PlayerControls";
 import Matchup from "../PlayerMatchup";
 import RatingChart from "../RatingChart";
@@ -31,17 +31,15 @@ import styles from "./player.module.css";
 
 const platformNames: Record<string, string> = { PS: "PlayStation", XB: "Xbox" };
 
-async function ProfileMetadata({
+function ProfileMetadata({
   player,
+  aliases,
   language,
 }: {
   player: PlayerResponse;
+  aliases: string[];
   language: Language;
 }) {
-  const aliases =
-    (await optionalJson<string[]>(`/alias/${player.id}`))?.filter(
-      (name) => name !== player.name,
-    ) ?? [];
   const badges = [];
   if (player.status && player.status !== "Public") {
     badges.push({ id: "status", label: player.status });
@@ -66,11 +64,6 @@ async function ProfileMetadata({
       </div>
     </div>
   );
-}
-
-async function Comment({ id }: { id: bigint }) {
-  const comment = await getPlayerComment(id);
-  return comment ? <p className={styles.comment}>{comment}</p> : null;
 }
 
 async function Chart({
@@ -140,10 +133,15 @@ export async function LadderPlayerContent({
   requestedPage?: string;
 }) {
   const messages = getMessages(language).player;
-  const history =
+  // Render the complete header with the page so late profile data can't move the history.
+  const [history, aliases, avatar, comment] = await Promise.all([
     selected && view === "overview"
-      ? await getPlayerActivity(player.id, selected, pagination)
-      : null;
+      ? getPlayerActivity(player.id, selected, pagination)
+      : null,
+    optionalJson<string[]>(`/alias/${player.id}`),
+    getPlayerAvatar(player.id),
+    getPlayerComment(player.id),
+  ]);
   const character = selected?.char_short;
   const selectedCharacter = character ? getCharacter(character) : null;
   const totalGames = player.ratings.reduce(
@@ -194,7 +192,10 @@ export async function LadderPlayerContent({
         language={language}
         characters={characterRoster}
         characterSummary={
-          <div className={`${styles.panel} ${styles.characterHeader}`}>
+          <div
+            key={selected.char_short}
+            className={`${styles.panel} ${styles.characterHeader}`}
+          >
             <CharacterStats character={selected} language={language} />
           </div>
         }
@@ -279,26 +280,28 @@ export async function LadderPlayerContent({
           )}
           <div className={styles.heroInner}>
             <div className={styles.identity}>
-              <div className={styles.avatar}>
-                <svg
-                  className={styles.avatarFallback}
-                  viewBox="0 0 64 64"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  aria-hidden="true"
-                >
-                  <circle cx="32" cy="22" r="10" />
-                  <path d="M13 57v-6a19 19 0 0 1 38 0v6" />
-                </svg>
-                <PlayerAvatar playerId={player.id} alt={messages.avatar} />
+              <div className={styles.avatar} data-avatar-frame="">
+                {avatar ? (
+                  // biome-ignore lint/performance/noImgElement: inline PNG supplied by the server.
+                  <img src={avatar} alt={messages.avatar} />
+                ) : (
+                  <svg
+                    className={styles.avatarFallback}
+                    viewBox="0 0 64 64"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <circle cx="32" cy="22" r="10" />
+                    <path d="M13 57v-6a19 19 0 0 1 38 0v6" />
+                  </svg>
+                )}
               </div>
               <div className={styles.identityText}>
                 <h1 id="player-title">{player.name}</h1>
                 <div className={styles.profileComment}>
-                  <Suspense fallback={null}>
-                    <Comment id={player.id} />
-                  </Suspense>{" "}
+                  {comment && <p className={styles.comment}>{comment}</p>}{" "}
                   <span className={styles.profileRefresh}>
                     <PlayerProfileRefresh
                       key={player.id}
@@ -334,13 +337,12 @@ export async function LadderPlayerContent({
             </div>
           </div>
         </section>
-        <Suspense fallback={null}>
-          <ProfileMetadata
-            key={player.id}
-            player={player}
-            language={language}
-          />
-        </Suspense>
+        <ProfileMetadata
+          key={player.id}
+          player={player}
+          aliases={(aliases ?? []).filter((name) => name !== player.name)}
+          language={language}
+        />
       </header>
       <div className={styles.content} id="player-content">
         {content}

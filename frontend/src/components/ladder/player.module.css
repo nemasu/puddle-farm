@@ -296,22 +296,23 @@
   column-gap: 24px;
 }
 .avatar {
-  --avatar-scale: 1;
-  position: relative;
+  display: grid;
+  place-items: center;
   width: 128px;
+  aspect-ratio: 1;
   border: 2px solid #fff;
   background: #222;
   box-shadow: 4px 4px var(--red);
 }
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .avatarFallback {
-  position: absolute;
-  inset: 20%;
   width: 60%;
   height: 60%;
   color: #777;
-}
-.avatar:has(img) .avatarFallback {
-  display: none;
 }
 .identityText {
   display: grid;
