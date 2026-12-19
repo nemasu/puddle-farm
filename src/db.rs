@@ -3,7 +3,7 @@ use std::collections::{HashMap, HashSet};
 use crate::models::{self, Player, PlayerRating};
 use crate::stats::Matchup;
 use crate::{schema, CHAR_NAMES};
-use diesel::sql_types::{BigInt, Integer, Timestamp};
+use diesel::sql_types::{Array, BigInt, Integer, SmallInt, Timestamp};
 use diesel::{prelude::*, update};
 use diesel_async::RunQueryDsl;
 
@@ -46,29 +46,47 @@ async fn get_player_char_and_rating(
 }
 
 
-async fn get_match_count(
-    id: i64,
+#[derive(QueryableByName)]
+struct CharacterMatchCount {
+    #[diesel(sql_type = SmallInt)]
     char_id: i16,
+    #[diesel(sql_type = BigInt)]
+    match_count: i64,
+}
+
+async fn get_match_counts(
+    id: i64,
+    char_ids: &[i16],
     db: &mut crate::Connection<'_>,
-) -> Result<i64, String> {
-    match schema::games::table
-        .filter(
-            schema::games::id_a
-                .eq(id)
-                .and(schema::games::char_a.eq(char_id)),
-        )
-        .or_filter(
-            schema::games::id_b
-                .eq(id)
-                .and(schema::games::char_b.eq(char_id)),
-        )
-        .count()
-        .get_result::<i64>(db)
-        .await
-    {
-        Ok(count) => Ok(count),
-        Err(_) => Err("Match count not found".to_string()),
+) -> Result<HashMap<i16, i32>, String> {
+    // A replay with the same player and character on both sides counts once.
+    let counts = diesel::sql_query(
+        "SELECT char_id, SUM(match_count)::bigint AS match_count
+         FROM (
+             SELECT char_a AS char_id, COUNT(*) AS match_count
+             FROM games
+             WHERE id_a = $1 AND char_a = ANY($2)
+             GROUP BY char_a
+             UNION ALL
+             SELECT char_b AS char_id, COUNT(*) AS match_count
+             FROM games
+             WHERE id_b = $1 AND char_b = ANY($2)
+               AND (id_a <> $1 OR char_a <> char_b)
+             GROUP BY char_b
+         ) AS side_counts
+         GROUP BY char_id",
+    )
+    .bind::<BigInt, _>(id)
+    .bind::<Array<SmallInt>, _>(char_ids)
+    .load::<CharacterMatchCount>(db)
+    .await
+    .map_err(|_| "Match count not found".to_string())?;
+
+    let mut match_counts: HashMap<_, _> = char_ids.iter().map(|&char_id| (char_id, 0)).collect();
+    for count in counts {
+        match_counts.insert(count.char_id, count.match_count as i32);
     }
+    Ok(match_counts)
 }
 
 
@@ -245,20 +263,15 @@ pub async fn get_player_response_data(
         }
     };
 
-    let mut match_counts = HashMap::new();
+    let char_ids: Vec<_> = player_char.iter().map(|(_, rating)| rating.char_id).collect();
+    let match_counts = get_match_counts(id, &char_ids, db).await?;
     let mut top_chars = HashMap::new();
     let mut top_defeated = HashMap::new();
     let mut top_rating = HashMap::new();
 
     let top_global = 0i32;
 
-    for (player, rating) in player_char.iter() {
-        let match_count = match get_match_count(player.id, rating.char_id, db).await {
-            Ok(count) => count,
-            Err(e) => return Err(e),
-        };
-        match_counts.insert(rating.char_id, match_count as i32);
-
+    for (_, rating) in &player_char {
         top_chars.insert(rating.char_id, 0i32);
 
         let top_defeated_res: Vec<(

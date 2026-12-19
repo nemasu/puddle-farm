@@ -28,6 +28,10 @@ type RedisPool = bb8::Pool<RedisConnectionManager>;
 type Connection<'a> = PooledConnection<'a, AsyncDieselConnectionManager<AsyncPgConnection>>;
 type RedisConnection<'a> = PooledConnection<'a, RedisConnectionManager>;
 
+const API_POSTGRES_POOL_SIZE: u32 = 24;
+const API_REDIS_POOL_SIZE: u32 = 16;
+const BACKGROUND_REDIS_POOL_SIZE: u32 = 10;
+
 #[derive(Clone)]
 struct AppState {
     db_pool: Pool,
@@ -96,6 +100,8 @@ async fn player(
             Ok(response) => response,
             Err(e) => return Err((StatusCode::NOT_FOUND, e)),
         };
+
+    drop(db);
 
     let mut redis = pools.redis_pool.get().await.unwrap();
     let legend_keys = get_legend_keys(&mut redis).await;
@@ -176,6 +182,8 @@ async fn player_history(
         Ok(tags) => tags,
         Err(_) => HashMap::new(),
     };
+
+    drop(db);
 
     let mut redis = pools.redis_pool.get().await.unwrap();
     let legend_keys = get_legend_keys(&mut redis).await;
@@ -974,16 +982,25 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         std::env::var("DATABASE_URL").expect("DATABASE_URL"),
     );
 
-    let pool_builder = match command {
-        Some("pull" | "hourly" | "daily" | "backfill-hourly-players") => bb8::Pool::builder(),
-        _ => bb8::Pool::builder().max_size(20),
+    let (pool_builder, redis_pool_size) = match command {
+        Some("pull" | "hourly" | "daily" | "backfill-hourly-players") => {
+            (bb8::Pool::builder(), BACKGROUND_REDIS_POOL_SIZE)
+        }
+        _ => (
+            bb8::Pool::builder().max_size(API_POSTGRES_POOL_SIZE),
+            API_REDIS_POOL_SIZE,
+        ),
     };
     let pool = pool_builder.build(config).await?;
 
     //Redis
     let manager =
         RedisConnectionManager::new(std::env::var("REDIS_URL").expect("REDIS_URL")).unwrap();
-    let redis_pool = bb8::Pool::builder().build(manager).await.unwrap();
+    let redis_pool = bb8::Pool::builder()
+        .max_size(redis_pool_size)
+        .build(manager)
+        .await
+        .unwrap();
 
     let state = AppState {
         db_pool: pool,
