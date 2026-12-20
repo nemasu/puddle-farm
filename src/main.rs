@@ -1031,7 +1031,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
             let manager =
                 RedisConnectionManager::new(std::env::var("REDIS_URL").expect("REDIS_URL"))
                     .unwrap();
-            let redis_pool = bb8::Pool::builder().build(manager).await.unwrap();
+            let redis_pool = bb8::Pool::builder()
+                .max_size(BACKGROUND_REDIS_POOL_SIZE)
+                .build(manager)
+                .await
+                .unwrap();
 
             let state = AppState {
                 db_pool: pool,

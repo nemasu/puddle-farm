@@ -43,6 +43,29 @@ describe("useIngestionHealth", () => {
     expect(result.current).toBe("ingestion stalled");
   });
 
+  test("ignores a pending poll when auto-update is turned off", async () => {
+    let completeRequest: (response: Response) => void = () => {};
+    const pending = new Promise<Response>((resolve) => {
+      completeRequest = resolve;
+    });
+    const fetcher = jest.spyOn(globalThis, "fetch").mockReturnValue(pending);
+    const { result, rerender } = renderHook(
+      ({ autoUpdate }) => useIngestionHealth(null, autoUpdate),
+      { initialProps: { autoUpdate: true } },
+    );
+
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(60_000);
+    });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    rerender({ autoUpdate: false });
+
+    await act(async () => {
+      completeRequest(new Response("stale warning", { status: 503 }));
+    });
+    expect(result.current).toBeNull();
+  });
+
   test("returns null when the health check succeeds", async () => {
     jest
       .spyOn(globalThis, "fetch")
