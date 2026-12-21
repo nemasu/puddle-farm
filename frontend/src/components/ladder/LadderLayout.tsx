@@ -75,7 +75,7 @@ export async function LadderLayout({
               href="/popularity"
               className={section === "stats" ? styles.activeTab : undefined}
             >
-              {messages.ladder.characterStats}
+              {messages.navigation.stats}
             </Link>
             <Link
               href="/search"

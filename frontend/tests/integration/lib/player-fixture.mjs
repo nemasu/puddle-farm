@@ -60,9 +60,11 @@ export function respondPlayerFixture(url, response, state) {
     const history = Array.from({ length: 5 }, (_, index) => ({
       timestamp: `2026-11-13 10:00:0${5 - index}`, floor: index < 2 ? "0" : "10",
       own_rating_value: (character === "SO" ? 10001790 : 1990) - index * 10,
+      own_control_type: index < 2 ? index : index < 4 ? 0 : 9,
       opponent_id: String(76561198000000001n + BigInt(Math.floor(index / 2))),
       opponent_name: `Opponent <${Math.floor(index / 2) + 1}>`, opponent_platform: "PC",
       opponent_character: "Ky Kiske", opponent_character_short: "KY", opponent_rating_value: 1700,
+      opponent_control_type: index < 4 ? 1 : null,
       result_win: index % 2 === 0, odds: 0.5, opponent_is_legend: false,
     }));
     const count = Number(url.searchParams.get("count"));

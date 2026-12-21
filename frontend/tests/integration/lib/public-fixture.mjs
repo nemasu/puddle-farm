@@ -1,6 +1,6 @@
 export function respondPublicFixture(url, response, state) {
   const path = url.pathname;
-  if (!["/api/stats", "/api/stats/hourly-players", "/api/popularity", "/api/distribution", "/api/supporters"].includes(path)) return false;
+  if (!["/api/stats", "/api/stats/hourly-players", "/api/popularity", "/api/distribution", "/api/controls", "/api/supporters"].includes(path)) return false;
   if (path === "/api/stats/hourly-players" && state.hourlyResponses) {
     state.hourlyResponses.push(() => respondPublicFixture(url,response,{...state,hourlyResponses:null}));
     return true;
@@ -26,6 +26,20 @@ export function respondPublicFixture(url, response, state) {
       { lower_bound: 1000, upper_bound: 4200, count: 15, percentage: 30, percentile: 70 },
       { lower_bound: 4200, upper_bound: 5400, count: 20, percentage: 40, percentile: 40 },
     ] } }));
+  } else if (path === "/api/controls") {
+    const noGames = { wins: 0, games: 0 };
+    const classic = { wins: 8, games: 10 };
+    const nexus = { wins: 2, games: 10 };
+    response.end(JSON.stringify({ timestamp, data: {
+      classic_vs_classic: empty ? 0 : 200,
+      classic_vs_nexus: empty ? 0 : 10,
+      nexus_vs_nexus: empty ? 0 : 5,
+      overall: empty ? { classic: noGames, nexus: noGames } : { classic, nexus },
+      by_character: empty ? {} : {
+        SO: { classic, nexus: noGames },
+        KY: { classic: noGames, nexus },
+      },
+    } }));
   } else if (path === "/api/supporters") {
     response.end(empty ? "[]" : '[{"id":9007199254740993,"name":"Supporter <One>","tags":[{"tag":"Patron","style":"{\\"color\\":\\"red\\"}"}]}]');
   }

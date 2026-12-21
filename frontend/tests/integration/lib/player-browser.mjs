@@ -72,6 +72,7 @@ export async function checkPlayerBrowser({ call, evaluate, waitFor, navigate, re
   await evaluate('Array.from(document.querySelectorAll("section[aria-label=\\"Match history\\"] button[aria-label=\\"expand row\\"]")).find(button => button.getClientRects().length).click()');
   await waitFor('!!document.querySelector("section table[aria-label=\\"Individual matches\\"]")');
   assert.equal(await evaluate('document.querySelector("section table[aria-label=\\"Individual matches\\"] tbody").children.length'), 2);
+  await waitFor(`Array.from(document.querySelectorAll('table[aria-label="Individual matches"] tbody tr:first-child img')).filter(img => img.complete && img.naturalWidth === 48).length === 1`);
   await evaluate(`document.querySelector('section a[href="/player/${id}/SO/2/2"]').click()`);
   await waitFor(`location.pathname === "/player/${id}/SO/2/2" && document.querySelector('section[aria-label="Match history"]').textContent.includes("Opponent <2>")`);
   await evaluate(`document.querySelector('a[href="/player/${id}/KY"]').click()`);

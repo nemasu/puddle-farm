@@ -48,6 +48,7 @@ export interface TagResponse {
 export interface PlayerSet {
   timestamp: string;
   own_rating_value: number;
+  own_control_type?: number | null;
   own_rating_deviation: number;
   floor: string;
   opponent_name: string;
@@ -56,6 +57,7 @@ export interface PlayerSet {
   opponent_character: string;
   opponent_character_short: string;
   opponent_rating_value: number;
+  opponent_control_type?: number | null;
   opponent_rating_deviation: number;
   result_win: boolean;
   odds: number;
@@ -189,6 +191,27 @@ export interface DistributionResponse {
   timestamp: string;
   /** Distribution entry data */
   data: DistributionEntry;
+}
+
+export interface ControlRecord {
+  wins: number;
+  games: number;
+}
+
+export interface ControlRecords {
+  classic: ControlRecord;
+  nexus: ControlRecord;
+}
+
+export interface ControlsResponse {
+  timestamp: string;
+  data: {
+    classic_vs_classic: number;
+    classic_vs_nexus: number;
+    nexus_vs_nexus: number;
+    overall: ControlRecords;
+    by_character: Record<string, ControlRecords>;
+  };
 }
 
 export interface RatingCalculationResponse {

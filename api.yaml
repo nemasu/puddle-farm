@@ -433,6 +433,21 @@ paths:
                 $ref: '#/components/schemas/DistributionResponse'
         '404':
           description: Distribution data not found
+  /controls:
+    get:
+      summary: Get control-type game counts and win records
+      description: Covers the previous 30 days of recorded games with known controls on both sides. Win records count decided Classic vs Nexus games only.
+      responses:
+        '200':
+          description: Last daily snapshot of control-type statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ControlsResponse'
+        '404':
+          description: Control statistics are unavailable
+        '503':
+          description: Redis connection unavailable
   /ingestion/health:
     get:
       summary: Check replay ingestion freshness
@@ -645,6 +660,11 @@ components:
           type: number
           format: float
           description: Player's rating value at the time of the match
+        own_control_type:
+          type: integer
+          format: int64
+          nullable: true
+          description: Player's recorded control type (0 for Classic, 1 for Nexus).
         own_rating_deviation:
           type: number
           format: float
@@ -672,6 +692,11 @@ components:
           type: number
           format: float
           description: Opponent's rating value at the time of the match
+        opponent_control_type:
+          type: integer
+          format: int64
+          nullable: true
+          description: Opponent's recorded control type (0 for Classic, 1 for Nexus).
         opponent_rating_deviation:
           type: number
           format: float
@@ -965,6 +990,41 @@ components:
           items:
             type: object
           description: Rating distribution results
+    ControlsResponse:
+      type: object
+      required: [timestamp, data]
+      properties:
+        timestamp:
+          type: string
+          description: Snapshot update time in UTC (YYYY-MM-DD HH:MM:SS)
+        data:
+          type: object
+          required: [classic_vs_classic, classic_vs_nexus, nexus_vs_nexus, overall, by_character]
+          properties:
+            classic_vs_classic: {type: integer, format: int64}
+            classic_vs_nexus: {type: integer, format: int64}
+            nexus_vs_nexus: {type: integer, format: int64}
+            overall:
+              $ref: '#/components/schemas/ControlRecords'
+            by_character:
+              type: object
+              description: Win records by character code. Each record uses the character on that side, against any opposing character.
+              additionalProperties:
+                $ref: '#/components/schemas/ControlRecords'
+    ControlRecords:
+      type: object
+      required: [classic, nexus]
+      properties:
+        classic:
+          $ref: '#/components/schemas/ControlRecord'
+        nexus:
+          $ref: '#/components/schemas/ControlRecord'
+    ControlRecord:
+      type: object
+      required: [wins, games]
+      properties:
+        wins: {type: integer, format: int64}
+        games: {type: integer, format: int64}
     CalcRatingResponse:
       type: object
       properties:

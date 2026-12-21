@@ -225,6 +225,12 @@
   text-decoration: none;
   white-space: nowrap;
 }
+.seriesControls {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
 .rating {
   display: flex;
   align-items: center;
@@ -313,6 +319,11 @@
   min-width: 0;
   color: var(--muted);
   font-size: 0.75rem;
+}
+.gameRating {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
 .gameTime {
   display: flex;

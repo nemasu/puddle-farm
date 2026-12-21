@@ -74,6 +74,35 @@ await withNextFixture(async ({ state, baseURL }) => {
   await checkLadderDistributionSsr({read,state});
   await checkLadderAboutSsr({read,state});
 
+  for (const design of ["ladder", "classic"]) {
+    const cookie = `ggst-language=en; ggst-design=${design}`;
+    const { document } = await read("/controls", "Sol", cookie);
+    assert.equal(document.querySelector("main h1").textContent, "Controls");
+    assert.deepEqual(
+      Array.from(document.querySelectorAll("#control-games-title + div td"), (cell) => cell.textContent),
+      ["200", "10", "5"],
+    );
+    assert.match(document.querySelector("#control-win-rates-title").parentElement.textContent, /Overall80\.0% \(8\/10\)20\.0% \(2\/10\)/);
+    assert.match(document.querySelector("#control-win-rates-title").parentElement.textContent, /Sol Badguy80\.0% \(8\/10\)—/);
+    if (design === "ladder") {
+      assert.equal(document.querySelector('main nav [aria-current="page"]').getAttribute("href"), "/controls");
+      assert.equal(document.querySelector('header nav a[href="/popularity"]').textContent, "Stats");
+    } else {
+      const menu = new JSDOM(document.querySelector("noscript nav")?.outerHTML ?? document.querySelector("noscript").textContent).window.document;
+      const stats = Array.from(menu.querySelectorAll("details")).find((element) => element.querySelector("summary").textContent === "Stats");
+      assert.deepEqual(Array.from(stats.querySelectorAll("a"), (link) => link.getAttribute("href")), ["/popularity", "/matchup", "/distribution", "/controls"]);
+      assert.equal(menu.querySelector('a[href="/stats"]').textContent, "Activity");
+    }
+  }
+  try {
+    state.mode = "empty";
+    assert.match((await read("/controls")).document.querySelector("main").textContent, /No games with recorded control types/);
+    state.mode = "failure";
+    assert.match((await read("/controls")).document.querySelector("main [role=alert]").textContent, /Could not load control statistics/);
+  } finally {
+    state.mode = "success";
+  }
+
   // The following assertions exercise the Classic layout explicitly.
   defaultDesignCookie = "ggst-design=classic;";
   const document = await page("");
@@ -168,6 +197,18 @@ await withNextFixture(async ({ state, baseURL }) => {
   const history = player.querySelector('section[aria-label="Match history"]');
   assert.match(history.textContent, /Opponent <1>/);
   assert.match(history.textContent, /Opponent tag/);
+  const matchRow = history.querySelector('table[aria-label="Individual matches"] tbody tr');
+  const summaryIcons = Array.from(history.querySelectorAll('table[aria-label="Match history"] > tbody > tr:first-child img[alt="Nexus"]'));
+  assert.equal(summaryIcons.length, 1);
+  const detailIcons = Array.from(matchRow.querySelectorAll("img"));
+  assert.deepEqual(detailIcons.map((img) => img.alt), ["Classic"]);
+  const controlIcons = [...detailIcons, ...summaryIcons];
+  for (const img of controlIcons) {
+    const icon = await fetch(new URL(img.getAttribute("src"), baseURL));
+    assert.equal(icon.status, 200);
+    assert.equal(icon.headers.get("Content-Type"), "image/png");
+    assert.ok((await icon.arrayBuffer()).byteLength < 6 * 1024);
+  }
   assert.ok(history.querySelector('a[href="/player/76561198000000001/KY"]'));
   assert.ok(history.querySelector(`a[href="/player/${playerId}/SO/2/2"]`));
   const playerRequests = state.requests.slice(beforePlayer);
@@ -217,6 +258,11 @@ await withNextFixture(async ({ state, baseURL }) => {
   }
   const older = await page(`/player/${playerId}/SO/2/2`);
   assert.match(older.querySelector('section[aria-label="Match history"]').textContent, /Opponent <2>/);
+  assert.deepEqual(
+    Array.from(older.querySelectorAll('table[aria-label="Match history"] > tbody > tr:first-child img:is([alt="Classic"], [alt="Nexus"])'), (img) => img.alt),
+    ["Classic", "Nexus"],
+  );
+  assert.equal(older.querySelectorAll('table[aria-label="Individual matches"] img').length, 0);
   assert.ok(state.requests.includes(`/api/player/${playerId}/SO/history?count=3&offset=1`));
   const finalHistory = (await page(`/player/${playerId}/SO/2/4`)).querySelector('section[aria-label="Match history"]');
   assert.match(finalHistory.textContent, /Opponent <3>/);

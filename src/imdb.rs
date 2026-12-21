@@ -282,6 +282,15 @@ pub async fn get_distribution(
     ))
 }
 
+pub async fn get_controls(
+    redis: &mut crate::RedisConnection<'_>,
+) -> redis::RedisResult<Option<String>> {
+    redis::cmd("GET")
+        .arg(crate::stats::CONTROLS_CACHE_KEY)
+        .query_async(&mut **redis)
+        .await
+}
+
 pub async fn set_latest_game_time(
     timestamp: NaiveDateTime,
     redis: &mut crate::RedisConnection<'_>,

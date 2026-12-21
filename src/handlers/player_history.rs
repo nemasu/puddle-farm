@@ -62,6 +62,7 @@ pub struct PlayerGamesResponse {
 struct PlayerSet {
     timestamp: String,
     own_rating_value: i64,
+    own_control_type: Option<i64>,
     floor: String,
     opponent_name: String,
     opponent_platform: &'static str,
@@ -70,6 +71,7 @@ struct PlayerSet {
     opponent_character: &'static str,
     opponent_character_short: &'static str,
     opponent_rating_value: i64,
+    opponent_control_type: Option<i64>,
     result_win: bool,
     opponent_is_legend: bool,
 }
@@ -86,6 +88,12 @@ pub async fn handle_get_player_history(
     };
 
     for game in games {
+        let (own_control_type, opponent_control_type) = if game.id_a == player_id {
+            (game.control_type_a, game.control_type_b)
+        } else {
+            (game.control_type_b, game.control_type_a)
+        };
+
         let own_rating_value = if game.id_a == player_id {
             game.value_a
         } else {
@@ -152,6 +160,7 @@ pub async fn handle_get_player_history(
         response.history.push(PlayerSet {
             timestamp,
             own_rating_value: own_rating_value,
+            own_control_type,
             floor,
             opponent_name,
             opponent_platform: match opponent_platform {
@@ -164,6 +173,7 @@ pub async fn handle_get_player_history(
             opponent_character,
             opponent_character_short,
             opponent_rating_value: opponent_rating_value,
+            opponent_control_type,
             result_win,
             opponent_is_legend: legend_keys.contains(&(opponent_id, opponent_char_id as i64)),
         });
@@ -323,6 +333,22 @@ mod tests {
       .unwrap();
 
       assert_eq!(response.history[1].result_win, true);
+    }
+
+    #[tokio::test]
+    async fn history_control_types_follow_the_viewed_player() {
+        for (id, own, opponent) in [(1, 0, 1), (2, 1, 0)] {
+            let (mut games, tags) = get_test_player_history_data();
+            games[0].control_type_a = Some(0);
+            games[0].control_type_b = Some(1);
+            let response = handle_get_player_history(id, games, tags, HashSet::new())
+                .await
+                .unwrap();
+            assert_eq!(response.history[0].own_control_type, Some(own));
+            assert_eq!(response.history[0].opponent_control_type, Some(opponent));
+            assert_eq!(response.history[1].own_control_type, None);
+            assert_eq!(response.history[1].opponent_control_type, None);
+        }
     }
 
     fn get_test_player_history_data()

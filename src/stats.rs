@@ -6,6 +6,7 @@ use diesel::{
     sql_types::{BigInt, Integer},
 };
 use diesel_async::{AsyncConnection, RunQueryDsl, scoped_futures::ScopedFutureExt};
+use std::collections::BTreeMap;
 use tracing::{info, warn};
 
 pub type StatsError = Box<dyn std::error::Error + Send + Sync>;
@@ -59,6 +60,7 @@ pub async fn run(state: crate::AppState, job: StatsJob) -> Result<(), StatsError
                             update_popularity(conn, redis).await?;
                             update_matchups(conn, redis).await?;
                             update_distribution(conn, redis).await?;
+                            update_controls(conn, redis).await?;
                         }
                         StatsJob::Hourly => update_stats(conn, redis).await?,
                     }
@@ -111,6 +113,144 @@ pub async fn run_scheduled(state: crate::AppState) {
             }
         }
     }
+}
+
+pub const CONTROLS_CACHE_KEY: &str = "controls_stats";
+const CLASSIC_CONTROL: i64 = 0;
+const NEXUS_CONTROL: i64 = 1;
+
+#[derive(QueryableByName)]
+struct ControlGames {
+    #[diesel(sql_type = BigInt)]
+    control_type_a: i64,
+    #[diesel(sql_type = BigInt)]
+    control_type_b: i64,
+    #[diesel(sql_type = diesel::sql_types::SmallInt)]
+    char_a: i16,
+    #[diesel(sql_type = diesel::sql_types::SmallInt)]
+    char_b: i16,
+    #[diesel(sql_type = BigInt)]
+    games: i64,
+    #[diesel(sql_type = BigInt)]
+    wins_a: i64,
+    #[diesel(sql_type = BigInt)]
+    wins_b: i64,
+}
+
+#[derive(Default, serde::Serialize, serde::Deserialize)]
+struct ControlRecord {
+    wins: i64,
+    games: i64,
+}
+
+impl ControlRecord {
+    fn add(&mut self, wins: i64, games: i64) {
+        self.wins += wins;
+        self.games += games;
+    }
+}
+
+#[derive(Default, serde::Serialize, serde::Deserialize)]
+struct ControlRecords {
+    classic: ControlRecord,
+    nexus: ControlRecord,
+}
+
+#[derive(Default, serde::Serialize, serde::Deserialize)]
+struct ControlsData {
+    classic_vs_classic: i64,
+    classic_vs_nexus: i64,
+    nexus_vs_nexus: i64,
+    overall: ControlRecords,
+    by_character: BTreeMap<String, ControlRecords>,
+}
+
+impl ControlsData {
+    fn add_games(&mut self, row: ControlGames) {
+        let (classic_char, classic_wins, nexus_char, nexus_wins) =
+            match (row.control_type_a, row.control_type_b) {
+                (CLASSIC_CONTROL, CLASSIC_CONTROL) => {
+                    self.classic_vs_classic += row.games;
+                    return;
+                }
+                (NEXUS_CONTROL, NEXUS_CONTROL) => {
+                    self.nexus_vs_nexus += row.games;
+                    return;
+                }
+                (CLASSIC_CONTROL, NEXUS_CONTROL) => {
+                    (row.char_a, row.wins_a, row.char_b, row.wins_b)
+                }
+                (NEXUS_CONTROL, CLASSIC_CONTROL) => {
+                    (row.char_b, row.wins_b, row.char_a, row.wins_a)
+                }
+                _ => return,
+            };
+
+        self.classic_vs_nexus += row.games;
+        let decided_games = classic_wins + nexus_wins;
+        self.overall.classic.add(classic_wins, decided_games);
+        self.overall.nexus.add(nexus_wins, decided_games);
+        if let Some(&(code, _)) = CHAR_NAMES.get(classic_char as usize) {
+            self.by_character
+                .entry(code.to_owned())
+                .or_default()
+                .classic
+                .add(classic_wins, decided_games);
+        }
+        if let Some(&(code, _)) = CHAR_NAMES.get(nexus_char as usize) {
+            self.by_character
+                .entry(code.to_owned())
+                .or_default()
+                .nexus
+                .add(nexus_wins, decided_games);
+        }
+    }
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+pub struct ControlsSnapshot {
+    timestamp: String,
+    data: ControlsData,
+}
+
+async fn update_controls(
+    conn: &mut crate::Connection<'_>,
+    redis_connection: &mut crate::RedisConnection<'_>,
+) -> Result<(), StatsError> {
+    info!("Updating control statistics");
+    let rows = diesel::sql_query(
+        "
+        SELECT control_type_a, control_type_b, char_a, char_b,
+               COUNT(*) AS games,
+               COUNT(*) FILTER (WHERE winner = 1) AS wins_a,
+               COUNT(*) FILTER (WHERE winner = 2) AS wins_b
+        FROM games
+        WHERE timestamp >= (now() AT TIME ZONE 'UTC') - interval '30 days'
+          AND timestamp <= (now() AT TIME ZONE 'UTC')
+          AND control_type_a IN ($1, $2)
+          AND control_type_b IN ($1, $2)
+        GROUP BY control_type_a, control_type_b, char_a, char_b
+        ",
+    )
+    .bind::<BigInt, _>(CLASSIC_CONTROL)
+    .bind::<BigInt, _>(NEXUS_CONTROL)
+    .load::<ControlGames>(conn)
+    .await?;
+
+    let mut data = ControlsData::default();
+    for row in rows {
+        data.add_games(row);
+    }
+    let snapshot = ControlsSnapshot {
+        timestamp: crate::imdb::update_timestamp(),
+        data,
+    };
+    redis::cmd("SET")
+        .arg(CONTROLS_CACHE_KEY)
+        .arg(serde_json::to_string(&snapshot)?)
+        .query_async::<()>(&mut **redis_connection)
+        .await?;
+    Ok(())
 }
 
 fn character_code(id: i16) -> Option<&'static str> {

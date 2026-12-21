@@ -1,10 +1,15 @@
 import type { ReactNode } from "react";
 import { getMessages } from "../../lib/i18n";
 import { characterLabel } from "../../lib/ladder-characters";
-import { groupActivityMatches, type PlayerActivity } from "../../lib/player";
+import {
+  groupActivityMatches,
+  type PlayerActivity,
+  seriesControlType,
+} from "../../lib/player";
 import type { Language } from "../../lib/site-preferences";
 import { Utils } from "../../utils/Utils";
 import { AppLink as Link } from "../AppLink";
+import { ControlTypeIcon } from "../ControlTypeIcon";
 import { PlayerRatingChange } from "../classic/PlayerFormatting";
 import { CharacterPortrait } from "./CharacterPortrait";
 import { HistoryTime } from "./HistoryTime";
@@ -92,6 +97,14 @@ export function LadderPlayerHistory({
           {groupActivityMatches(matches).map((group) => {
             const match = group.matches[0];
             const oldestMatch = group.matches[group.matches.length - 1];
+            const ownControl = seriesControlType(
+              group.matches,
+              "own_control_type",
+            );
+            const opponentControl = seriesControlType(
+              group.matches,
+              "opponent_control_type",
+            );
             const name =
               language === "en"
                 ? match.opponent_character || match.opponent_character_short
@@ -139,6 +152,23 @@ export function LadderPlayerHistory({
                           >
                             {name}
                           </Link>
+                          {(ownControl !== null ||
+                            opponentControl !== null) && (
+                            <span className={styles.seriesControls}>
+                              <ControlTypeIcon
+                                control={ownControl}
+                                label={messages.yourControls}
+                              />
+                              {ownControl !== null &&
+                                opponentControl !== null && (
+                                  <span aria-hidden="true">vs</span>
+                                )}
+                              <ControlTypeIcon
+                                control={opponentControl}
+                                label={messages.opponentControls}
+                              />
+                            </span>
+                          )}
                           <span aria-hidden="true">•</span>
                           <HistoryTime
                             value={match.timestamp}
@@ -199,15 +229,25 @@ export function LadderPlayerHistory({
                             <span className={styles.screenReaderOnly}>
                               {messages.rating}:{" "}
                             </span>
-                            <span>
+                            <span className={styles.gameRating}>
                               {Utils.displayRating(game.own_rating_value)}
+                              {ownControl === null && (
+                                <ControlTypeIcon
+                                  control={game.own_control_type}
+                                />
+                              )}
                             </span>
                             <span aria-hidden="true">vs</span>
                             <span className={styles.screenReaderOnly}>
                               {messages.opponentRating}:{" "}
                             </span>
-                            <span>
+                            <span className={styles.gameRating}>
                               {Utils.displayRating(game.opponent_rating_value)}
+                              {opponentControl === null && (
+                                <ControlTypeIcon
+                                  control={game.opponent_control_type}
+                                />
+                              )}
                             </span>
                           </span>
                           <span className={styles.gameTime}>

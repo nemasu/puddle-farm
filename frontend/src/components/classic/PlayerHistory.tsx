@@ -14,21 +14,33 @@ import type { GroupedMatch, MatchWithRating } from "../../interfaces/Player";
 import { getClassicMessages } from "../../lib/i18n/classic";
 import { characterLabel } from "../../lib/ladder-characters";
 import type { Pagination } from "../../lib/pagination";
+import { seriesControlType } from "../../lib/player";
 import { getPlayerHistory } from "../../lib/server/player";
 import type { Language } from "../../lib/site-preferences";
 import { Utils } from "../../utils/Utils";
 import { AppLink as Link } from "../AppLink";
+import { ControlTypeIcon } from "../ControlTypeIcon";
 import { Tag } from "../Tag";
 import { HistoryDisclosure } from "./HistoryDisclosure";
 import { LinkButton } from "./LinkButton";
 import { PlayerDateTime, PlayerRatingChange } from "./PlayerFormatting";
 
+const controlBadgeSx = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 0.5,
+};
+
 function MatchDetails({
   matches,
   language = "en",
+  ownControl,
+  opponentControl,
 }: {
   matches: MatchWithRating[];
   language?: Language;
+  ownControl: number | null;
+  opponentControl: number | null;
 }) {
   const messages = getClassicMessages(language).player;
   return (
@@ -52,10 +64,20 @@ function MatchDetails({
               <PlayerDateTime value={match.timestamp} />
             </TableCell>
             <TableCell align="right">
-              {Utils.displayRating(match.own_rating_value)}
+              <Box component="span" sx={controlBadgeSx}>
+                {Utils.displayRating(match.own_rating_value)}
+                {ownControl === null && (
+                  <ControlTypeIcon control={match.own_control_type} />
+                )}
+              </Box>
             </TableCell>
             <TableCell align="right">
-              {Utils.displayRating(match.opponent_rating_value)}
+              <Box component="span" sx={controlBadgeSx}>
+                {Utils.displayRating(match.opponent_rating_value)}
+                {opponentControl === null && (
+                  <ControlTypeIcon control={match.opponent_control_type} />
+                )}
+              </Box>
             </TableCell>
             <TableCell align="right">
               {language === "ja"
@@ -122,6 +144,11 @@ function HistoryGroup({
   language?: Language;
 }) {
   const oldest = group.matches[group.matches.length - 1];
+  const ownControl = seriesControlType(group.matches, "own_control_type");
+  const opponentControl = seriesControlType(
+    group.matches,
+    "opponent_control_type",
+  );
   const summary = card ? (
     <>
       <Opponent group={group} tags={tags} />
@@ -138,13 +165,14 @@ function HistoryGroup({
         <Typography variant="body2">
           <PlayerDateTime value={group.timestamp} />
         </Typography>
-        <Typography variant="body2">
+        <Typography variant="body2" sx={controlBadgeSx}>
           {Utils.displayRating(oldest.own_rating_value)}
+          <ControlTypeIcon control={ownControl} />
         </Typography>
         <Typography variant="body2">
           {group.wins} - {group.losses}
         </Typography>
-        <Typography variant="body2">
+        <Typography variant="body2" sx={controlBadgeSx}>
           <Link
             href={`/top/${encodeURIComponent(group.opponent_character_short)}`}
           >
@@ -156,6 +184,7 @@ function HistoryGroup({
                 )
               : group.opponent_character_short}
           </Link>
+          <ControlTypeIcon control={opponentControl} />
         </Typography>
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
           {Utils.displayRankIcon(
@@ -174,23 +203,29 @@ function HistoryGroup({
         <PlayerDateTime value={group.timestamp} />
       </TableCell>
       <TableCell align="right">
-        {Utils.displayRating(oldest.own_rating_value)}
+        <Box component="span" sx={controlBadgeSx}>
+          {Utils.displayRating(oldest.own_rating_value)}
+          <ControlTypeIcon control={ownControl} />
+        </Box>
       </TableCell>
       <TableCell>
         <Opponent group={group} tags={tags} />
       </TableCell>
       <TableCell align="right">
-        <Link
-          href={`/top/${encodeURIComponent(group.opponent_character_short)}`}
-        >
-          {language === "ja"
-            ? characterLabel(
-                group.opponent_character_short,
-                group.matches[0].opponent_character,
-                language,
-              )
-            : group.matches[0].opponent_character}
-        </Link>
+        <Box component="span" sx={controlBadgeSx}>
+          <Link
+            href={`/top/${encodeURIComponent(group.opponent_character_short)}`}
+          >
+            {language === "ja"
+              ? characterLabel(
+                  group.opponent_character_short,
+                  group.matches[0].opponent_character,
+                  language,
+                )
+              : group.matches[0].opponent_character}
+          </Link>
+          <ControlTypeIcon control={opponentControl} />
+        </Box>
       </TableCell>
       <TableCell align="right">
         <Box
@@ -219,7 +254,12 @@ function HistoryGroup({
   return (
     <HistoryDisclosure card={card} summary={summary} language={language}>
       <Box sx={{ overflowX: "auto" }}>
-        <MatchDetails matches={group.matches} language={language} />
+        <MatchDetails
+          matches={group.matches}
+          language={language}
+          ownControl={ownControl}
+          opponentControl={opponentControl}
+        />
       </Box>
     </HistoryDisclosure>
   );

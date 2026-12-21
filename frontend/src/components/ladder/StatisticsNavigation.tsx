@@ -1,4 +1,5 @@
 import { getMessages } from "../../lib/i18n";
+import { STATISTICS_PAGES } from "../../lib/navigation";
 import type { Language } from "../../lib/site-preferences";
 import { AppLink as Link } from "../AppLink";
 import styles from "./ladder.module.css";
@@ -8,24 +9,18 @@ export function StatisticsNavigation({
   current,
 }: {
   language: Language;
-  current: "popularity" | "matchup" | "distribution";
+  current: (typeof STATISTICS_PAGES)[number];
 }) {
   const messages = getMessages(language).stats;
   return (
     <nav className={styles.routeTabs} aria-label={messages.title}>
-      {(
-        [
-          ["popularity", messages.popularity],
-          ["matchup", messages.matchup],
-          ["distribution", messages.distribution],
-        ] as const
-      ).map(([path, label]) => (
+      {STATISTICS_PAGES.map((path) => (
         <Link
           key={path}
           href={`/${path}`}
           aria-current={current === path ? "page" : undefined}
         >
-          {label}
+          {messages[path]}
         </Link>
       ))}
     </nav>

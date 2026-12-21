@@ -89,6 +89,17 @@ export function buildPlayerHistory(
 
 export type PlayerActivityMatch = PlayerSet & { ratingChange: number | null };
 
+export function seriesControlType(
+  matches: readonly PlayerSet[],
+  side: "own_control_type" | "opponent_control_type",
+) {
+  const control = matches[0]?.[side];
+  return (control === 0 || control === 1) &&
+    matches.every((match) => match[side] === control)
+    ? control
+    : null;
+}
+
 export type PlayerActivity = {
   matches: PlayerActivityMatch[];
   tags: PlayerGamesResponse["tags"];

@@ -1,9 +1,19 @@
 import { characterLabel } from "../../lib/ladder-characters";
-import { CLASSIC_NAVIGATION } from "../../lib/navigation";
+import {
+  CLASSIC_NAVIGATION,
+  classicNavigationLabel,
+  STATISTICS_PAGES,
+} from "../../lib/navigation";
 import { getCharacters } from "../../lib/server/characters";
 import { getIngestionStatus } from "../../lib/server/ingestion";
 import { getRequestPresentation } from "../../lib/server/site-preferences";
 import NavigationControls from "./NavigationControls";
+
+const fallbackLinkStyle = {
+  color: "inherit",
+  display: "inline-block",
+  margin: "4px 8px",
+};
 
 export async function Navigation() {
   const { language, messages } = await getRequestPresentation();
@@ -29,35 +39,42 @@ export async function Navigation() {
           aria-label={messages.common.noScriptNavigation}
           style={{ padding: "12px" }}
         >
-          {CLASSIC_NAVIGATION.filter((page) => page.link).map((page) => (
-            <a
-              key={page.key}
-              href={`${page.link}`}
-              style={{
-                color: "inherit",
-                display: "inline-block",
-                margin: "4px 8px",
-              }}
-            >
-              {messages.navigation[page.key]}
-            </a>
-          ))}
-          <details>
-            <summary>{messages.navigation.characters}</summary>
-            {Object.entries(characterNames).map(([short, name]) => (
-              <a
-                key={short}
-                href={`/top/${encodeURIComponent(short)}`}
-                style={{
-                  color: "inherit",
-                  display: "inline-block",
-                  margin: "4px 8px",
-                }}
-              >
-                {name}
+          {CLASSIC_NAVIGATION.map(({ key, link }) => {
+            const label = classicNavigationLabel(messages, key);
+            if (key === "characters") {
+              return (
+                <details key={key}>
+                  <summary>{label}</summary>
+                  {Object.entries(characterNames).map(([short, name]) => (
+                    <a
+                      key={short}
+                      href={`/top/${encodeURIComponent(short)}`}
+                      style={fallbackLinkStyle}
+                    >
+                      {name}
+                    </a>
+                  ))}
+                </details>
+              );
+            }
+            if (key === "stats") {
+              return (
+                <details key={key}>
+                  <summary>{label}</summary>
+                  {STATISTICS_PAGES.map((page) => (
+                    <a key={page} href={`/${page}`} style={fallbackLinkStyle}>
+                      {messages.stats[page]}
+                    </a>
+                  ))}
+                </details>
+              );
+            }
+            return (
+              <a key={key} href={`${link}`} style={fallbackLinkStyle}>
+                {label}
               </a>
-            ))}
-          </details>
+            );
+          })}
           <form action="/search" method="get">
             <label>
               {messages.common.searchPlayers} <input name="q" type="search" />

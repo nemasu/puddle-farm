@@ -35,6 +35,14 @@ export async function checkLadderPlayerSsr({read,state,baseURL}) {
     assert.ok(document.querySelector('a[href="/player/76561198000000001/KY"]'));
     const matchBody=document.querySelector('[data-player-history] details > div');
     assert.ok(matchBody.querySelector("[data-history-matches] > li"));
+    assert.deepEqual(
+      Array.from(document.querySelectorAll('[data-player-history] details summary img[title$=" · Nexus"]'), (img) => img.alt),
+      [language === "ko" ? "상대 조작 방식 · Nexus" : "Opponent controls · Nexus"],
+    );
+    assert.deepEqual(
+      Array.from(matchBody.querySelector("[data-history-matches] > li").querySelectorAll("img"), (img) => img.alt),
+      ["Classic"],
+    );
     assert.ok(!matchBody.textContent.includes("Opponent <1>"));
     assert.ok(document.querySelector('nav a[aria-current="page"][href$="/SO?profile=full"]'));
     assert.ok(!document.querySelector("main").textContent.includes("편차"));
@@ -52,6 +60,14 @@ export async function checkLadderPlayerSsr({read,state,baseURL}) {
     assert.ok(missing.document.querySelector('main').textContent.includes(language==="ko"?"이 캐릭터의 레이팅이 없습니다":"No ratings for this character"));
   }
   const cookie="ggst-language=ko; ggst-design=ladder";
+  const fullHistory = (await read(`${playerPath}?view=history`, "Sol", "ggst-language=en; ggst-design=ladder")).document;
+  const sets = fullHistory.querySelectorAll("[data-player-history] details");
+  assert.deepEqual(
+    Array.from(sets[1].querySelectorAll('summary img[title*=" · "]'), (img) => img.alt),
+    ["Your controls · Classic", "Opponent controls · Nexus"],
+  );
+  assert.equal(sets[1].querySelectorAll("[data-history-matches] img").length, 0);
+  assert.equal(sets[2].querySelectorAll('img[title*=" · "], [data-history-matches] img').length, 0);
   state.profileMissing = true;
   try {
     const header = (await read(`${path}?profile=full`, "Sol", cookie)).document.querySelector("main header");
@@ -209,6 +225,7 @@ export async function checkLadderPlayerBrowser({call,evaluate,waitFor,navigate,r
  await navigate(`${baseURL}${path}`);
  await click(call,evaluate,'[data-player-history] details summary > svg');
  assert.equal(await evaluate('document.querySelector("[data-player-history] details").open'),true);
+ await waitFor(`Array.from(document.querySelectorAll('[data-history-matches] > li:first-child img')).filter(img => img.complete && img.naturalWidth === 48).length === 1`);
  const gameCount = 'document.querySelectorAll("[data-history-matches] > li").length';
  assert.equal(await evaluate(gameCount), 2);
  await click(call,evaluate,'[data-player-history] button[class*="loadMore"]');

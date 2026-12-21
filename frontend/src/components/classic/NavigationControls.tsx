@@ -16,10 +16,14 @@ import {
   Toolbar,
 } from "@mui/material";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type MouseEvent, useMemo, useState } from "react";
+import { type MouseEvent, useState } from "react";
 import { useIngestionHealth } from "../../hooks/useIngestionHealth";
 import { getMessages } from "../../lib/i18n";
-import { CLASSIC_NAVIGATION } from "../../lib/navigation";
+import {
+  CLASSIC_NAVIGATION,
+  classicNavigationLabel,
+  STATISTICS_PAGES,
+} from "../../lib/navigation";
 import { buildSearchPath } from "../../lib/search";
 import type { Language } from "../../lib/site-preferences";
 import { AppLink as Link } from "../AppLink";
@@ -44,7 +48,7 @@ function CharacterMenuItems({
           component={Link}
           href={char.link}
           prefetch={false}
-          key={char.name}
+          key={char.key}
           sx={itemSx}
           onClick={onItemClick}
         >
@@ -74,20 +78,16 @@ function NavigationControls({
     null,
   );
 
-  const navPages = useMemo(() => {
-    const characterList = characterNames
-      ? Object.entries(characterNames).map(([charShort, charLong]) => ({
-          key: charShort,
-          name: charLong,
-          link: `/top/${charShort}`,
-        }))
-      : [];
-    return CLASSIC_NAVIGATION.map((page) => ({
-      ...page,
-      name: messages.navigation[page.key],
-      ...(page.key === "characters" ? { list: characterList } : {}),
-    }));
-  }, [characterNames, messages]);
+  const [statsElNav, setStatsElNav] = useState<HTMLElement | null>(null);
+  const characterList = Object.entries(characterNames).map(([short, name]) => ({
+    key: short,
+    name,
+    link: `/top/${short}`,
+  }));
+  const navPages = CLASSIC_NAVIGATION.map((page) => ({
+    ...page,
+    name: classicNavigationLabel(messages, page.key),
+  }));
 
   const [searchQuery, setSearchQuery] = useState(searchParams.get("q") ?? "");
 
@@ -114,6 +114,10 @@ function NavigationControls({
   };
   const handleCloseCharNavMenu = () => {
     setCharacterElNav(null);
+  };
+
+  const handleOpenStatsMenu = (event: MouseEvent<HTMLElement>) => {
+    setStatsElNav(event.currentTarget);
   };
 
   return (
@@ -161,10 +165,9 @@ function NavigationControls({
                 sx={{ display: { xs: "block", md: "none" } }}
               >
                 {navPages.map((page) =>
-                  //If the page has a 'list' attribute that is an array, render a submenu
-                  "list" in page ? (
+                  page.key === "characters" ? (
                     <Box
-                      key={page.name}
+                      key={page.key}
                       style={{
                         display: "flex",
                         flexWrap: "wrap",
@@ -174,17 +177,27 @@ function NavigationControls({
                       }}
                     >
                       <CharacterMenuItems
-                        characters={page.list ?? []}
+                        characters={characterList}
                         onItemClick={handleCloseNavMenu}
                         itemSx={{ color: "white" }}
                         boxSx={{ width: 80 }}
                       />
                     </Box>
+                  ) : page.key === "stats" ? (
+                    <MenuItem
+                      key={page.key}
+                      aria-haspopup="menu"
+                      aria-controls={statsElNav ? "menu-stats" : undefined}
+                      aria-expanded={Boolean(statsElNav)}
+                      onClick={handleOpenStatsMenu}
+                    >
+                      {page.name}
+                    </MenuItem>
                   ) : (
                     <MenuItem
-                      key={page.name}
+                      key={page.key}
                       component={Link}
-                      href={page.link ?? "/"}
+                      href={page.link}
                       sx={{ color: "white" }}
                       onClick={handleCloseNavMenu}
                     >
@@ -212,11 +225,10 @@ function NavigationControls({
               }}
             >
               {navPages.map((page) =>
-                //If the page has a 'list' attribute that is an array, render a submenu
-                "list" in page ? (
-                  <Box key={page.name}>
+                page.key === "characters" ? (
+                  <Box key={page.key}>
                     <Button
-                      key={page.name}
+                      key={page.key}
                       onClick={handleOpenCharNavMenu}
                       sx={{
                         margin: 0,
@@ -257,7 +269,7 @@ function NavigationControls({
                         }}
                       >
                         <CharacterMenuItems
-                          characters={page.list ?? []}
+                          characters={characterList}
                           onItemClick={handleCloseCharNavMenu}
                           boxSx={{ display: { width: 80 } }}
                         />
@@ -266,10 +278,17 @@ function NavigationControls({
                   </Box>
                 ) : (
                   <Button
-                    key={page.name}
-                    component={Link}
-                    href={page.link ?? "/"}
-                    onClick={handleCloseCharNavMenu}
+                    key={page.key}
+                    {...(page.key === "stats"
+                      ? {
+                          onClick: handleOpenStatsMenu,
+                          "aria-haspopup": "menu" as const,
+                          "aria-controls": statsElNav
+                            ? "menu-stats"
+                            : undefined,
+                          "aria-expanded": Boolean(statsElNav),
+                        }
+                      : { component: Link, href: page.link })}
                     sx={{
                       my: 1,
                       color: "white",
@@ -287,6 +306,28 @@ function NavigationControls({
                 ),
               )}
             </Box>
+            <Menu
+              id="menu-stats"
+              anchorEl={statsElNav}
+              open={Boolean(statsElNav)}
+              onClose={() => setStatsElNav(null)}
+              slotProps={{ list: { "aria-label": messages.navigation.stats } }}
+            >
+              {STATISTICS_PAGES.map((page) => (
+                <MenuItem
+                  key={page}
+                  component={Link}
+                  href={`/${page}`}
+                  prefetch={false}
+                  onClick={() => {
+                    setStatsElNav(null);
+                    handleCloseNavMenu();
+                  }}
+                >
+                  {messages.stats[page]}
+                </MenuItem>
+              ))}
+            </Menu>
             <Box sx={{ display: { xs: "none", md: "flex" }, padding: 1 }}>
               <SearchBox
                 language={language}

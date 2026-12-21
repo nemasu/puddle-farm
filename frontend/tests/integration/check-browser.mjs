@@ -42,6 +42,26 @@ await withNextFixture(async ({ baseURL, state }) => withChrome(async ({ call, ev
   await evaluate('Array.from(document.querySelectorAll("a[href=\\"/top/SO\\"]")).find(link => link.getClientRects().length).click()');
   await waitFor('location.pathname === "/top/SO" && document.querySelector("main h1")?.textContent === "Sol Badguy Leaderboard"');
 
+  for (const width of [1280, 390]) {
+    await call("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
+    await navigate(`${baseURL}/`);
+    if (width === 390) {
+      await evaluate('document.querySelector(\'button[aria-label="Menu"]\').click()');
+      await waitFor('document.querySelector("#menu-appbar [role=menuitem][aria-haspopup=menu]")?.getClientRects().length');
+      await evaluate('document.querySelector("#menu-appbar [role=menuitem][aria-haspopup=menu]").click()');
+    } else {
+      await evaluate('Array.from(document.querySelectorAll("button")).find(button => button.textContent.trim() === "Stats").click()');
+    }
+    await waitFor('document.querySelector("#menu-stats [role=menuitem]")?.getClientRects().length');
+    assert.deepEqual(
+      await evaluate('Array.from(document.querySelectorAll("#menu-stats a"), link => link.getAttribute("href"))'),
+      ["/popularity", "/matchup", "/distribution", "/controls"],
+    );
+    await evaluate('document.querySelector(\'#menu-stats a[href="/controls"]\').click()');
+    await waitFor('location.pathname === "/controls" && document.querySelector("main h1")?.textContent === "Controls"');
+  }
+  await call("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+
   const query = "ソル & a/b?";
   await navigate(`${baseURL}/search?${new URLSearchParams({ q: query })}`);
   await evaluate('document.querySelector("main input[name=exact]").click()');

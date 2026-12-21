@@ -78,8 +78,9 @@ so the frontend has something to render without running `cargo run pull`, see
 `scripts/seed/README.md`.
 
 `cargo run hourly` and `cargo run daily` run the corresponding database-only
-statistics job once. `cargo run -- backfill-hourly-players <days>` repairs
-historical hourly player counts.
+statistics job once. The daily job refreshes popularity, matchups, rating
+distribution, and the 30-day Controls snapshot. `cargo run -- backfill-hourly-players <days>`
+repairs historical hourly player counts.
 
 #### Player API
 
